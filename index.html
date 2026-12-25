@@ -60,19 +60,20 @@ button,input,select,textarea{border-radius:12px}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body *{visibility:hidden}.printing,.printing *{visibility:visible}.printing{position:absolute;left:0;top:0;width:100%}#pop{position:static;display:block;background:none}#pop>div{max-height:none;overflow:visible}}
 .lnk{display:block;text-align:center;padding:9px;border:1.5px solid var(--line);border-radius:12px;color:var(--acc);text-decoration:none;font-weight:700;overflow-wrap:anywhere}
 </style>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v5</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v7</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const CLS=["1","2","3","4","5","6","7","8","9","10","+1","+2"],NZ=["സുബ്ഹി","ളുഹ്ർ","അസർ","മഗ്‌രിബ്","ഇശാ"];
+const CLS=["1A","1B","1C","2","3A","3B","4A","4B","5A","5B","6","7","8","9","10","+1","+2"],LEVELS=[...new Set(CLS.map(c=>c.replace(/[ABC]$/,"")))],level=c=>String(c).replace(/[ABC]$/,""),OLD=["1","3","4","5"],NZ=["സുബ്ഹി","ളുഹ്ർ","അസർ","മഗ്‌രിബ്","ഇശാ"];
 let off=0,me=null,page="home",sel={},popped="";
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>{const d=new Date();d.setDate(d.getDate()+off);return iso(d)},month=()=>today().slice(0,7),id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 firebase.initializeApp({apiKey:"AIzaSyCjPVfGoaJly141qOTMwVrj8q3Q5x12inY",authDomain:"tharbiya-app.firebaseapp.com",projectId:"tharbiya-app",storageBucket:"tharbiya-app.firebasestorage.app",messagingSenderId:"948781798186",appId:"1:948781798186:web:8b5661ffd28206e4238453"});
 const auth=firebase.auth(),fs=firebase.firestore();fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 const SHARED=["notices","lessons","ustads","gallery"],OWN=["fees","marks","hifz","msgs"],SUBS=["att","namaz","leaves","unlocks",...OWN];
 let server={},claims={},db,unsubs=[],watched=new Set(),waiting=0,busy=false,timer;
+const MADRASA="Sibgathul Islam Madrassa",REGNO="42";
 function build(){const d={students:[],att:{},namaz:{},leaves:[],unlock:{},fees:[],marks:[],hifz:[],msgs:[],notices:[],lessons:[],ustads:[],gallery:[],times:{},hadj:0,adj:[],mname:"",mplace:"",about:{}};
  for(const [path,v] of Object.entries(server)){const s=path.split("/");
   if(s[0]==="students"&&s.length===2)d.students.push({...v,id:s[1],code:s[1]});
@@ -164,7 +165,7 @@ function listing(list,fields,show,extra){return[me.admin&&form(fields,"ചേർ
 const V={
 home(){const k=me.admin?[]:kids();return[card(p("📅 "+today()),p(hijri(),"mut")),timesCard(),...k.flatMap(s=>pending(s.id).map(g=>card(p(s.name+": "+g.from+" ലീവ്","warn"),g.blocked?p("സമയം കഴിഞ്ഞതിനാൽ ലീവ് ലെറ്റർ ലോക്ക് ആയി. ഉസ്താദിനെ ബന്ധപ്പെടുക.","mut"):letterForm(g)))),...db.msgs.filter(m=>k.some(s=>s.id===m.sid)).slice(0,3).map(m=>card(p(m.text),p(m.date,"mut"))),h("സമ്മറി"),...summary(scope())]},
 students(){if(!me.admin)return kids().map(s=>card(el("b",{textContent:s.name}),p("അഡ്മിഷൻ: "+s.adm+" · ക്ലാസ് "+s.cls),p("രക്ഷിതാവ്: "+s.parent+" · "+s.phone)));
- const e=stu(sel.edit)||{};return[me.sadr&&btn("🎓 അടുത്ത ക്ലാസിലേക്ക് മാറ്റുക",()=>{sel.promo=!sel.promo;render()},"go"),me.sadr&&sel.promo&&promotion(),h(e.id?"തിരുത്തുക":"പുതിയ അഡ്മിഷൻ"),form([["adm","അഡ്മിഷൻ നമ്പർ","text",null,e.adm],["name","കുട്ടിയുടെ പേര്","text",null,e.name],["cls","ക്ലാസ്","select",[me.cls],me.cls],["parent","രക്ഷിതാവ്","text",null,e.parent],["phone","രക്ഷിതാവിന്റെ ഫോൺ","tel",null,e.phone]],"സേവ്",v=>{if(e.id)Object.assign(e,v);else{const code=newCode();db.students.push({id:code,code,...v});toast("സ്റ്റുഡന്റ് ഐഡി: "+code+". ഇത് രക്ഷിതാവിന് മാത്രം കൊടുക്കുക.")}sel.edit=null;save();render()}),...scope().map(s=>card(p("ഐഡി: "+s.code+(linked(s.id)?" · അക്കൗണ്ട് ഉണ്ട്":""),"warn"),linked(s.id)&&btn("പാസ്‌വേഡ് റീസെറ്റ്",()=>{fs.doc("claims/"+s.id).delete().catch(failed);toast("അക്കൗണ്ടിൽ നിന്ന് ഒഴിവാക്കി. ഐഡി വെച്ച് രക്ഷിതാവിന് വീണ്ടും സൈൻ അപ്പ് ചെയ്യാം.")}),row(p(s.adm+" · "+s.name+" · "+s.cls),row(btn("തിരുത്തുക",()=>{sel.edit=s.id;render();scrollTo(0,0)}),del("students",s)))))]},
+ const e=stu(sel.edit)||{};return[me.sadr&&btn("🎓 അടുത്ത ക്ലാസിലേക്ക് മാറ്റുക",()=>{sel.promo=!sel.promo;render()},"go"),me.sadr&&sel.promo&&promotion(),me.sadr&&splitBox(),h(e.id?"തിരുത്തുക":"പുതിയ അഡ്മിഷൻ"),form([["adm","അഡ്മിഷൻ നമ്പർ","text",null,e.adm],["name","കുട്ടിയുടെ പേര്","text",null,e.name],["cls","ക്ലാസ്","select",me.sadr?CLS:[me.cls],me.cls],["parent","രക്ഷിതാവ്","text",null,e.parent],["phone","രക്ഷിതാവിന്റെ ഫോൺ","tel",null,e.phone]],"സേവ്",v=>{if(e.id)Object.assign(e,v);else{const code=newCode();db.students.push({id:code,code,...v});toast("സ്റ്റുഡന്റ് ഐഡി: "+code+". ഇത് രക്ഷിതാവിന് മാത്രം കൊടുക്കുക.")}sel.edit=null;save();render()}),...scope().map(s=>card(p("ഐഡി: "+s.code+(linked(s.id)?" · അക്കൗണ്ട് ഉണ്ട്":""),"warn"),linked(s.id)&&btn("പാസ്‌വേഡ് റീസെറ്റ്",()=>{fs.doc("claims/"+s.id).delete().catch(failed);toast("അക്കൗണ്ടിൽ നിന്ന് ഒഴിവാക്കി. ഐഡി വെച്ച് രക്ഷിതാവിന് വീണ്ടും സൈൻ അപ്പ് ചെയ്യാം.")}),row(p(s.adm+" · "+s.name+" · "+s.cls),row(btn("തിരുത്തുക",()=>{sel.edit=s.id;render();scrollTo(0,0)}),del("students",s)))))]},
 attendance(){if(!me.admin)return kids().map(s=>card(el("b",{textContent:s.name}),...Object.keys(db.att).sort().reverse().filter(d=>db.att[d][s.id]).map(d=>p(d+" "+(db.att[d][s.id]==="P"?"✅ ഹാജർ":"❌ അവധി")))));
  const d=today();return[p(d,"mut"),...scope().map(s=>{const v=(db.att[d]||{})[s.id];const set=x=>()=>{(db.att[d]=db.att[d]||{})[s.id]=x;save();render()};return card(row(p(s.name),row(btn("ഹാജർ",set("P"),v==="P"?"go":""),btn("അവധി",set("A"),v==="A"?"go":""))))})]},
 namaz(){const d=today();return scope().map(s=>{const v=(db.namaz[d]||{})[s.id]||[0,0,0,0,0];return card(el("b",{textContent:s.name+" · "+d}),row(NZ.map((n,i)=>el("label",{},el("input",{type:"checkbox",checked:!!v[i],disabled:me.admin,onchange:e=>{if(today()!==d){render();return}const a=((db.namaz[d]=db.namaz[d]||{})[s.id]||[0,0,0,0,0]);a[i]=e.target.checked?1:0;db.namaz[d][s.id]=a;save()}})," "+n))),p(me.admin?"കാണാൻ മാത്രം":"രാത്രി 11:59 വരെ മാത്രം മാറ്റാം","mut"))})},
@@ -176,7 +177,7 @@ leave(){const k=scope(),mine=db.leaves.filter(l=>k.some(s=>s.id===l.sid));
 fees:()=>records("fees",[["month","മാസം","month",null,month()],["amt","തുക ₹","number"],["paid","സ്ഥിതി","select",["ബാക്കി","അടച്ചു"]]],r=>r.month+" · ₹"+r.amt+" · "+r.paid),
 marks:()=>{const list=scope(),sets=list.flatMap(st=>[...new Set(db.marks.filter(m=>m.sid===st.id).map(m=>m.exam))].map(x=>[st,x]));
  if(!me.admin)return sets.length?sets.map(([st,x])=>report(st,x)):[p("മാർക്ക് ലിസ്റ്റ് ആയിട്ടില്ല","mut")];
- return[me.sadr&&h("മദ്റസയുടെ പേര് (റിപ്പോർട്ടിൽ വരും)"),me.sadr&&form([["mname","മദ്റസയുടെ പേര്","text",null,db.mname],["mplace","സ്ഥലം","text",null,db.mplace]],"സേവ്",v=>{db.mname=v.mname;db.mplace=v.mplace;save();toast("സേവ് ചെയ്തു")}),sets.length&&h("പ്രോഗ്രസ് റിപ്പോർട്ട്"),...sets.map(([st,x])=>btn("📄 "+st.name+" · "+x,()=>modal(report(st,x),btn("അടയ്ക്കുക",close)))),h("മാർക്ക് ചേർക്കുക"),
+ return[sets.length&&h("പ്രോഗ്രസ് റിപ്പോർട്ട്"),...sets.map(([st,x])=>btn("📄 "+st.name+" · "+x,()=>modal(report(st,x),btn("അടയ്ക്കുക",close)))),h("മാർക്ക് ചേർക്കുക"),
   ...records("marks",[["exam","പരീക്ഷ (ഉദാ: അർദ്ധ വാർഷികം)"],["sub","വിഷയം"],["mark","ലഭിച്ച മാർക്ക്","number"],["max","ആകെ മാർക്ക്","number"]],r=>r.exam+" · "+r.sub+": "+r.mark+"/"+r.max)]},
 hifz:()=>records("hifz",[["text","ഹിഫ്ള് (സൂറത്ത് / ആയത്ത് വരെ)"]],r=>r.text),
 notices:()=>listing("notices",[["text","അറിയിപ്പ്","area"]],r=>r.text),
@@ -185,7 +186,7 @@ ustads:()=>listing("ustads",[["name","ഉസ്താദിന്റെ പേ�
 times:()=>[timesCard(),card(p(hijri()),p("സമയം തനിയെ കണക്കാക്കുന്നതാണ്. മഹല്ല് കലണ്ടറുമായി ഒത്തുനോക്കുക. ഹിജ്‌റ തീയതി ഒരു ദിവസം മാറാം.","mut")),me.sadr&&h("ഹിജ്‌റ തീയതി തിരുത്ത് (മാസപ്പിറവി)"),me.sadr&&form([["hadj","ദിവസം","select",["-2","-1","0","1","2"],String(db.hadj||0)]],"സേവ്",v=>{db.hadj=+v.hadj;save();render()}),me.sadr&&h("മഹല്ല് സമയവുമായി വ്യത്യാസം (മിനിറ്റ്)"),me.sadr&&form(NZ.map((n,i)=>["a"+i,n,"number",null,(db.adj||[])[i]||0]),"സേവ്",v=>{db.adj=NZ.map((n,i)=>+v["a"+i]||0);save();render()})],
 gallery:()=>[me.admin&&form([["cap","അടിക്കുറിപ്പ്"],["file","ഫോട്ടോ","file"]],"ചേർക്കുക",v=>{if(!v.file)return;const im=new Image();im.onload=()=>{const k=Math.min(1,600/im.width),c=el("canvas",{width:im.width*k,height:im.height*k});c.getContext("2d").drawImage(im,0,0,c.width,c.height);db.gallery.unshift({id:id(),cap:v.cap,img:c.toDataURL("image/jpeg",.7)});save();render()};im.src=URL.createObjectURL(v.file)}),...db.gallery.map(g=>card(el("img",{src:g.img,alt:g.cap}),row(p(g.cap),me.admin&&del("gallery",g))))]
 ,approve:()=>{const box=el("div",{style:"display:flex;flex-direction:column;gap:10px"},p("ലോഡ് ചെയ്യുന്നു…","mut"));
- const draw=()=>fs.collection("admins").get().then(q=>box.replaceChildren(...q.docs.filter(d=>d.id!==me.uid).map(d=>{const v=d.data();return card(el("b",{textContent:v.user}),p("ക്ലാസ്: "+v.classes.join(", "),"mut"),row(p(v.approved?"അംഗീകരിച്ചു":"കാത്തിരിക്കുന്നു","warn"),btn(v.approved?"തടയുക":"അംഗീകരിക്കുക",()=>d.ref.update({approved:!v.approved}).then(draw).catch(failed),v.approved?"":"go")))}))).catch(failed);
+ const draw=()=>fs.collection("admins").get().then(q=>box.replaceChildren(...q.docs.filter(d=>d.id!==me.uid).map(d=>{const v=d.data();return card(el("b",{textContent:v.user}),p("ക്ലാസ്: "+v.classes.join(", "),"mut"),row(p(v.approved?"അംഗീകരിച്ചു":"കാത്തിരിക്കുന്നു","warn"),btn("ക്ലാസ് മാറ്റുക",()=>editClasses(d.ref,v,draw)),btn(v.approved?"തടയുക":"അംഗീകരിക്കുക",()=>d.ref.update({approved:!v.approved}).then(draw).catch(failed),v.approved?"":"go")))}))).catch(failed);
  draw();return[h("ഉസ്താദുമാർ"),box]}
 };
 const MENU=[["home","🏠 ഹോം"],["students","🎓 വിദ്യാർത്ഥി"],["attendance","✅ ഹാജർ"],["namaz","🤲 നിസ്കാരം"],["leave","📝 ലീവ്"],["fees","💰 ഫീസ്"],["marks","📊 മാർക്ക്"],["hifz","📖 ഹിഫ്ള്"],["notices","📢 അറിയിപ്പ്"],["lessons","📚 പാഠം"],["ustads","👳 ഉസ്താദ്"],["times","🕰️ സമയം"],["gallery","🖼️ ഗാലറി"]];
@@ -217,7 +218,7 @@ function hparts(){const d=new Date(today()+"T12:00");d.setDate(d.getDate()+(db.h
 const grade=v=>v>=90?"A+":v>=80?"A":v>=70?"B+":v>=60?"B":v>=50?"C+":v>=40?"C":v>=30?"D+":"D";
 function report(st,exam){const rows=db.marks.filter(m=>m.sid===st.id&&m.exam===exam).reverse(),got=rows.reduce((a,m)=>a+ +m.mark,0),max=rows.reduce((a,m)=>a+ +m.max,0),pc=max?Math.round(got*1000/max)/10:0;
  const tr=(cells,tag)=>el("tr",{},cells.map(c=>el(tag||"td",{textContent:c})));
- const box=el("div",{className:"report"},el("div",{className:"rhead"},el("b",{textContent:db.mname||"തർബിയ"}),db.mplace&&el("div",{textContent:db.mplace}),el("div",{textContent:"പ്രോഗ്രസ് റിപ്പോർട്ട്"}),el("span",{textContent:exam})),
+ const box=el("div",{className:"report"},el("div",{className:"rhead"},el("b",{textContent:MADRASA}),el("div",{textContent:"Reg. No: "+REGNO+(db.mplace?" · "+db.mplace:"")}),el("div",{textContent:"പ്രോഗ്രസ് റിപ്പോർട്ട്"}),el("span",{textContent:exam})),
   el("div",{className:"rinfo"},el("b",{textContent:st.name}),el("div",{textContent:"ക്ലാസ് "+((rows[0]||{}).cls||st.cls)+" · അഡ്മിഷൻ നമ്പർ "+st.adm})),
   el("table",{},tr(["വിഷയം","മാർക്ക്","ആകെ","ഗ്രേഡ്"],"th"),rows.map(m=>tr([m.sub,m.mark,m.max,+m.max?grade(m.mark*100/m.max):"-"]))),
   el("div",{className:"rsum"},[["ആകെ",got+"/"+max],["ശതമാനം",pc+"%"],["ഗ്രേഡ്",max?grade(pc):"-"]].map(([k,v])=>el("div",{},el("small",{textContent:k}),el("b",{textContent:v})))),
@@ -229,7 +230,7 @@ function drawReport({exam,st,rows,got,max,pc}){const W=800,H=700+rows.length*52,
  const text=(t,x,y,size,color,o={})=>{g.font=(o.bold===false?"":"700 ")+size+"px "+F;g.fillStyle=color||"#14322a";g.textAlign=o.align||"center";g.fillText(String(t),x,y,o.max||W-80)};
  const rect=(x,y,w,h,fill,line)=>{if(fill){g.fillStyle=fill;g.fillRect(x,y,w,h)}if(line){g.strokeStyle=line;g.lineWidth=2;g.strokeRect(x,y,w,h)}};
  rect(0,0,W,H,"#fffdf6");rect(12,12,W-24,H-24,null,"#c9982f");rect(20,20,W-40,H-40,null,"#c9982f");rect(21,21,W-42,190,"#0a4f43");
- text(db.mname||"തർബിയ",W/2,82,44,"#fff");if(db.mplace)text(db.mplace,W/2,118,24,"#fff");text("പ്രോഗ്രസ് റിപ്പോർട്ട്",W/2,156,26,"#fff");text(exam,W/2,192,26,"#f3dc9d");
+ text(MADRASA,W/2,82,44,"#fff");text("Reg. No: "+REGNO+(db.mplace?" · "+db.mplace:""),W/2,118,24,"#fff");text("പ്രോഗ്രസ് റിപ്പോർട്ട്",W/2,156,26,"#fff");text(exam,W/2,192,26,"#f3dc9d");
  text(st.name,W/2,262,34);text("ക്ലാസ് "+((rows[0]||{}).cls||st.cls)+" · അഡ്മിഷൻ നമ്പർ "+st.adm,W/2,298,22);
  const X=[50,390,520,640,750];let y=330;
  [["വിഷയം","മാർക്ക്","ആകെ","ഗ്രേഡ്"],...rows.map(m=>[m.sub,m.mark,m.max,+m.max?grade(m.mark*100/m.max):"-"])].forEach((r,i)=>{rect(X[0],y,700,52,i?null:"#f6ebc9");
@@ -250,20 +251,30 @@ async function download(data,type){try{try{await document.fonts.load("700 30px M
  catch(e){console.error(e);toast("ഡൗൺലോഡ് ചെയ്യാൻ പറ്റിയില്ല")}}
 // year-end promotion (Sadr only). A student moved in the last 180 days is left out, so nobody jumps two classes
 const recent=s=>s.movedAt&&Date.now()-s.movedAt<180*864e5;
-function promotion(){const i=CLS.indexOf(me.cls),next=CLS[i+1],list=scope().filter(s=>!recent(s)),moved=db.students.filter(s=>s.cls===me.cls&&recent(s));
+function promotion(){const next=LEVELS[LEVELS.indexOf(level(me.cls))+1],targets=CLS.filter(c=>level(c)===next),to=el("select",{ariaLabel:"ഡിവിഷൻ"},targets.map(c=>el("option",{value:c,textContent:"ക്ലാസ് "+c,selected:c.slice(-1)===me.cls.slice(-1)}))),list=scope().filter(s=>!recent(s)),moved=db.students.filter(s=>s.cls===me.cls&&recent(s));
  if(!next)return card(p("+2 അവസാന ക്ലാസ് ആണ്.","mut"));
  const boxes=list.map(s=>el("input",{type:"checkbox",value:s.id}));
- return card(el("b",{textContent:"ക്ലാസ് "+me.cls+" → ക്ലാസ് "+next}),p("ജയിച്ച കുട്ടികളെ ടിക്ക് ചെയ്യുക","mut"),
+ return card(el("b",{textContent:"ക്ലാസ് "+me.cls+" → ക്ലാസ് "+next}),targets.length>1&&el("label",{},"ഏത് ഡിവിഷനിലേക്ക്? ",to),p("ജയിച്ച കുട്ടികളെ ടിക്ക് ചെയ്യുക","mut"),
   list.length>1&&el("label",{},el("input",{type:"checkbox",onchange:e=>boxes.forEach(b=>b.checked=e.target.checked)})," എല്ലാവരെയും"),
   ...list.map((s,n)=>el("label",{},boxes[n]," "+s.adm+" · "+s.name)),
   moved.length&&p(moved.length+" കുട്ടികൾ ഈയിടെ ഈ ക്ലാസിൽ എത്തിയവരാണ്. അവരെ ഇതിൽ കാണിക്കില്ല.","mut"),
-  !list.length?p("കുട്ടികൾ ഇല്ല","mut"):btn("ക്ലാസ് "+next+"-ലേക്ക് മാറ്റുക",()=>{const ids=boxes.filter(b=>b.checked).map(b=>b.value);if(!ids.length)return toast("കുട്ടികളെ ടിക്ക് ചെയ്യുക");
-   modal(p(ids.length+" കുട്ടികളെ ക്ലാസ് "+me.cls+"-ൽ നിന്ന് "+next+"-ലേക്ക് മാറ്റട്ടേ?","warn"),row(btn("വേണ്ട",close),btn("അതെ, മാറ്റുക",()=>{for(const s of db.students)if(ids.includes(s.id)){s.cls=next;s.movedAt=Date.now()}sel.promo=false;close();save();render();toast(ids.length+" കുട്ടികൾ ക്ലാസ് "+next+"-ൽ എത്തി")},"go")))},"go"))}
+  !list.length?p("കുട്ടികൾ ഇല്ല","mut"):btn("ക്ലാസ് "+next+"-ലേക്ക് മാറ്റുക",()=>{const dest=targets.length>1?to.value:targets[0],ids=boxes.filter(b=>b.checked).map(b=>b.value);if(!ids.length)return toast("കുട്ടികളെ ടിക്ക് ചെയ്യുക");
+   modal(p(ids.length+" കുട്ടികളെ ക്ലാസ് "+me.cls+"-ൽ നിന്ന് "+dest+"-ലേക്ക് മാറ്റട്ടേ?","warn"),row(btn("വേണ്ട",close),btn("അതെ, മാറ്റുക",()=>{for(const s of db.students)if(ids.includes(s.id)){s.cls=dest;s.movedAt=Date.now()}sel.promo=false;close();save();render();toast(ids.length+" കുട്ടികൾ ക്ലാസ് "+dest+"-ൽ എത്തി")},"go")))},"go"))}
+// students added before divisions existed (class 1, 3, 4, 5): Sadr puts each one in a division
+function splitBox(){const box=el("div",{style:"display:flex;flex-direction:column;gap:10px"});
+ const draw=()=>Promise.all(OLD.map(c=>fs.collection("students").where("cls","==",c).get())).then(all=>{const docs=all.flatMap(q=>q.docs);
+  box.replaceChildren(...(docs.length?[card(el("b",{textContent:"ഡിവിഷൻ തിരിക്കാനുള്ള കുട്ടികൾ"}),...docs.map(d=>{const v=d.data(),pick=el("select",{ariaLabel:"ഡിവിഷൻ"},el("option",{value:"",textContent:"ഡിവിഷൻ"}),CLS.filter(c=>level(c)===v.cls).map(c=>el("option",{value:c,textContent:c})));
+   pick.onchange=()=>{if(pick.value)d.ref.update({cls:pick.value}).then(draw).catch(failed)};return row(p(v.adm+" · "+v.name+" · ക്ലാസ് "+v.cls),pick)}))]:[]))}).catch(e=>console.error(e));
+ draw();return box}
+// Sadr changes which classes an ustad handles
+function editClasses(ref,v,done){const boxes=CLS.map(c=>el("input",{type:"checkbox",value:c,checked:v.classes.includes(c)}));
+ modal(el("b",{textContent:v.user+" – ക്ലാസുകൾ"}),el("div",{className:"row"},boxes.map((b,i)=>el("label",{},b," "+CLS[i]))),
+  row(btn("വേണ്ട",close),btn("സേവ്",()=>{const classes=boxes.filter(b=>b.checked).map(b=>b.value);if(!classes.length)return;close();ref.update({classes}).then(done).catch(failed)},"go")))}
 // contact links
 const link=(text,href)=>el("a",{textContent:text,href,target:"_blank",rel:"noopener",className:"lnk"});
 const waLink=n=>{let d=String(n||"").replace(/\D/g,"").replace(/^0+/,"");if(d.length===10)d="91"+d;return d.length>=11&&link("💬 WhatsApp","https://wa.me/"+d)};
 function about(){const a=db.about,ig=String(a.ig||"").trim().replace(/^.*instagram\.com\//i,"").replace(/^@/,"").split(/[/?]/)[0];
- modal(el("b",{textContent:"ഞങ്ങളെ ബന്ധപ്പെടുക"}),db.mname&&p(db.mname+(db.mplace?", "+db.mplace:"")),
+ modal(el("b",{textContent:"ഞങ്ങളെ ബന്ധപ്പെടുക"}),p(MADRASA+" · Reg. No: "+REGNO),
   waLink(a.wa),ig&&link("📷 Instagram: "+ig,"https://instagram.com/"+encodeURIComponent(ig)),a.mail&&link("✉️ "+a.mail,"mailto:"+a.mail),
   !a.wa&&!ig&&!a.mail&&p("വിവരങ്ങൾ ചേർത്തിട്ടില്ല","mut"),
   me.sadr&&btn("തിരുത്തുക",()=>{const opt=(k,l,t)=>[k,l,t||"text",null,a[k]||""];const f=form([opt("wa","WhatsApp നമ്പർ","tel"),opt("ig","Instagram username"),opt("mail","Gmail","email")],"സേവ്",v=>{db.about=v;save();about()});f.querySelectorAll("input").forEach(i=>i.required=false);modal(f,btn("അടയ്ക്കുക",close))}),
