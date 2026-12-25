@@ -60,7 +60,7 @@ button,input,select,textarea{border-radius:12px}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body *{visibility:hidden}.printing,.printing *{visibility:visible}.printing{position:absolute;left:0;top:0;width:100%}#pop{position:static;display:block;background:none}#pop>div{max-height:none;overflow:visible}}
 .lnk{display:block;text-align:center;padding:9px;border:1.5px solid var(--line);border-radius:12px;color:var(--acc);text-decoration:none;font-weight:700;overflow-wrap:anywhere}
 </style>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v9</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v10</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -329,11 +329,18 @@ function calendar(shift){const t=new Date(today()+"T12:00"),first=new Date(t.get
  const months=new Set();for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const x=new Date(y,m,d,12),h=hd(x);if(h.month)months.add(HM[h.month-1]);
   cells.push(el("span",{className:iso(x)===today()?"today":""},el("b",{textContent:d}),el("small",{textContent:h.day||""})))}
  modal(row(btn("◀",()=>calendar(shift-1)),el("b",{textContent:["ജനുവരി","ഫെബ്രുവരി","മാർച്ച്","ഏപ്രിൽ","മേയ്","ജൂൺ","ജൂലൈ","ഓഗസ്റ്റ്","സെപ്റ്റംബർ","ഒക്ടോബർ","നവംബർ","ഡിസംബർ"][m]+" "+y}),btn("▶",()=>calendar(shift+1))),p([...months].join(" – "),"mut"),el("div",{className:"cal"},cells),btn("അടയ്ക്കുക",close,"go"))}
+// "download the app": install the site on the phone (no store, no APK file)
+let installEvent=null;
+const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e});
+addEventListener("appinstalled",()=>{installEvent=null;toast("ആപ്പ് ഫോണിൽ ഇൻസ്റ്റാൾ ആയി ✅")});
+async function install(){if(installEvent){const e=installEvent;installEvent=null;e.prompt();return}
+ modal(el("b",{textContent:"📲 ആപ്പ് ഫോണിൽ എടുക്കാൻ"}),p("Android: Chrome-ൽ ഈ സൈറ്റ് തുറക്കുക → മുകളിൽ ⋮ → Add to Home screen → Install"),p("iPhone: Safari-ൽ തുറക്കുക → Share ബട്ടൺ → Add to Home Screen"),p("WhatsApp-ൽ നിന്ന് തുറന്നതാണെങ്കിൽ ആദ്യം Chrome-ൽ തുറക്കുക.","mut"),btn("ശരി",close,"go"))}
 function render(){
  const out=()=>btn("ലോഗൗട്ട്",()=>{sel={};popped="";shown.clear();blocked="";auth.signOut()});
  const head=me&&row(el("b",{textContent:me.admin?"അഡ്മിൻ":"രക്ഷിതാവ്"}),me.admin&&me.cls&&el("select",{ariaLabel:"ക്ലാസ്",onchange:e=>{me.cls=e.target.value;sel={};subscribe()}},me.classes.map(c=>el("option",{value:c,textContent:"ക്ലാസ് "+c,selected:c===me.cls}))),out());
  const view=!me?login():me.admin&&!me.cls?[head,h("ഏത് ക്ലാസ് വേണം?"),el("div",{className:"menu"},me.classes.map(c=>btn("ക്ലാസ് "+c,()=>{me.cls=c;page="home";sel={};subscribe()},"go")))]:[head,el("div",{className:"menu"},(me.sadr?[...MENU,["approve","👥 അംഗീകാരം"]]:MENU).map(m=>{const i=m[1].indexOf(" "),b=btn("",()=>{page=m[0];render()},page===m[0]?"go":"");b.append(el("span",{textContent:m[1].slice(0,i)}),el("span",{textContent:m[1].slice(i+1)}));return b})),...V[page](),btn("📞 About us · ഞങ്ങളെ ബന്ധപ്പെടുക",about)];
- app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},view,me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mandoor Baqavi"})));
+ app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},view,!installed()&&btn("📲 ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക",install),me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mandoor Baqavi"})));
  if(me&&!me.admin){const g=kids().flatMap(s=>pending(s.id)).find(g=>!g.blocked);if(g&&popped!==g.sid+g.ret){popped=g.sid+g.ret;modal(p(sname(g.sid)+": ലീവ് ലെറ്റർ ഇന്ന് തന്നെ സമർപ്പിക്കണം","warn"),letterForm(g),btn("പിന്നീട്",close))}}
  nudge();if(me&&greet)modal(btn("ശരി",close,"go"))}
 auth.onAuthStateChanged(u=>{if(!busy)start(u)});
