@@ -60,7 +60,7 @@ button,input,select,textarea{border-radius:12px}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body *{visibility:hidden}.printing,.printing *{visibility:visible}.printing{position:absolute;left:0;top:0;width:100%}#pop{position:static;display:block;background:none}#pop>div{max-height:none;overflow:visible}}
 .lnk{display:block;text-align:center;padding:9px;border:1.5px solid var(--line);border-radius:12px;color:var(--acc);text-decoration:none;font-weight:700;overflow-wrap:anywhere}
 </style>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v10</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v12</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -187,7 +187,7 @@ times:()=>[timesCard(),card(p(hijri()),p("സമയം തനിയെ കണക
 gallery:()=>[me.admin&&form([["cap","അടിക്കുറിപ്പ്"],["file","ഫോട്ടോ","file"]],"ചേർക്കുക",v=>{if(!v.file)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1000/im.width),c=el("canvas",{width:im.width*k,height:im.height*k});c.getContext("2d").drawImage(im,0,0,c.width,c.height);db.gallery.unshift({id:id(),cap:v.cap,img:c.toDataURL("image/jpeg",.7)});save();render()};im.src=URL.createObjectURL(v.file)}),...db.gallery.map(g=>card(el("img",{src:g.img,alt:g.cap,style:"cursor:pointer",onclick:()=>modal(el("img",{src:g.img,alt:g.cap,style:"width:100%;max-height:70vh;object-fit:contain"}),p(g.cap),btn("അടയ്ക്കുക",close,"go"))}),row(p(g.cap),me.admin&&del("gallery",g))))]
 ,approve:()=>{const box=el("div",{style:"display:flex;flex-direction:column;gap:10px"},p("ലോഡ് ചെയ്യുന്നു…","mut"));
  const draw=()=>fs.collection("admins").get().then(q=>box.replaceChildren(...q.docs.filter(d=>d.id!==me.uid).map(d=>{const v=d.data();return card(el("b",{textContent:v.user}),p("ക്ലാസ്: "+v.classes.join(", "),"mut"),row(p(v.approved?"അംഗീകരിച്ചു":"കാത്തിരിക്കുന്നു","warn"),btn("ക്ലാസ് മാറ്റുക",()=>editClasses(d.ref,v,draw)),btn(v.approved?"തടയുക":"അംഗീകരിക്കുക",()=>d.ref.update({approved:!v.approved}).then(draw).catch(failed),v.approved?"":"go")))}))).catch(failed);
- draw();return[h("ഉസ്താദുമാർ"),box]}
+ draw();return[backupCard(),h("ഉസ്താദുമാർ"),box]}
 };
 const MENU=[["home","🏠 ഹോം"],["students","🎓 വിദ്യാർത്ഥി"],["attendance","✅ ഹാജർ"],["namaz","🤲 നിസ്കാരം"],["leave","📝 ലീവ്"],["fees","💰 ഫീസ്"],["marks","📊 മാർക്ക്"],["hifz","📖 ഹിഫ്ള്"],["notices","📢 അറിയിപ്പ്"],["lessons","📚 പാഠം"],["ustads","👳 ഉസ്താദ്"],["times","🕰️ സമയം"],["gallery","🖼️ ഗാലറി"]];
 // Kannur, IST. Fajr/Isha 18 degrees, Asr shadow 1x (Shafi). Result: minutes after midnight.
@@ -270,6 +270,25 @@ function splitBox(){const box=el("div",{style:"display:flex;flex-direction:colum
 function editClasses(ref,v,done){const boxes=CLS.map(c=>el("input",{type:"checkbox",value:c,checked:v.classes.includes(c)}));
  modal(el("b",{textContent:v.user+" – ക്ലാസുകൾ"}),el("div",{className:"row"},boxes.map((b,i)=>el("label",{},b," "+CLS[i]))),
   row(btn("വേണ്ട",close),btn("സേവ്",()=>{const classes=boxes.filter(b=>b.checked).map(b=>b.value);if(!classes.length)return;close();ref.update({classes}).then(done).catch(failed)},"go")))}
+// backup (Sadr only): everything in the database, saved as files on the phone
+async function readAll(){const get=async r=>(await r.get({source:"server"})).docs,out={};
+ const add=d=>out[d.ref.path]=d.data();
+ const students=(await Promise.all([...CLS,...OLD].map(c=>get(fs.collection("students").where("cls","==",c))))).flat();
+ for(const d of students){add(d);(await Promise.all(SUBS.map(c=>get(fs.collection(d.ref.path+"/"+c))))).flat().forEach(add)}
+ (await Promise.all([...SHARED,"admins","settings"].map(c=>get(fs.collection(c))))).flat().forEach(add);
+ return out}
+function saveFile(name,text,type){const a=el("a",{href:URL.createObjectURL(new Blob([text],{type})),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+// a leading = + - @ would run as a formula in a spreadsheet
+const cell=v=>{v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+function studentSheet(all){const rows=Object.entries(all).filter(([k])=>k.split("/").length===2&&k.startsWith("students/")).map(([,v])=>v).sort((a,b)=>String(a.cls).localeCompare(String(b.cls),undefined,{numeric:true})||String(a.adm).localeCompare(String(b.adm),undefined,{numeric:true}));
+ return"\ufeff"+[["ക്ലാസ്","അഡ്മിഷൻ നമ്പർ","പേര്","രക്ഷിതാവ്","ഫോൺ","സ്റ്റുഡന്റ് ഐഡി"],...rows.map(v=>[v.cls,v.adm,v.name,v.parent,v.phone,v.code])].map(r=>r.map(cell).join(",")).join("\r\n")}
+async function backup(kind){if(!navigator.onLine)return toast("ബാക്കപ്പിന് ഇന്റർനെറ്റ് വേണം");if(busy)return;busy=true;modal(p("ബാക്കപ്പ് എടുക്കുന്നു…"));
+ try{const all=await readAll();busy=false;
+  if(kind==="csv")saveFile("Tharbiya students "+today()+".csv",studentSheet(all),"text/csv");
+  else saveFile("Tharbiya backup "+today()+".json",JSON.stringify({madrasa:MADRASA,reg:REGNO,date:today(),data:all}),"application/json");
+  toast("ഫയൽ Downloads-ൽ സേവ് ആയി ✅")}
+ catch(e){busy=false;console.error(e);toast("ബാക്കപ്പ് എടുക്കാൻ പറ്റിയില്ല ("+(e.code||e.message)+")")}}
+const backupCard=()=>card(el("b",{textContent:"💾 ബാക്കപ്പ്"}),p("ആഴ്ചയിൽ ഒരിക്കൽ എടുക്കുക. ഫയലിൽ കുട്ടികളുടെ വിവരങ്ങൾ ഉള്ളതിനാൽ ആർക്കും അയക്കരുത്.","mut"),btn("മുഴുവൻ ബാക്കപ്പ്",()=>backup("json"),"go"),btn("കുട്ടികളുടെ ലിസ്റ്റ് (Excel)",()=>backup("csv")));
 // contact links
 const link=(text,href)=>el("a",{textContent:text,href,target:"_blank",rel:"noopener",className:"lnk"});
 const waLink=n=>{let d=String(n||"").replace(/\D/g,"").replace(/^0+/,"");if(d.length===10)d="91"+d;return d.length>=11&&link("💬 WhatsApp","https://wa.me/"+d)};
@@ -336,11 +355,14 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e});
 addEventListener("appinstalled",()=>{installEvent=null;toast("ആപ്പ് ഫോണിൽ ഇൻസ്റ്റാൾ ആയി ✅")});
 async function install(){if(installEvent){const e=installEvent;installEvent=null;e.prompt();return}
  modal(el("b",{textContent:"📲 ആപ്പ് ഫോണിൽ എടുക്കാൻ"}),p("Android: Chrome-ൽ ഈ സൈറ്റ് തുറക്കുക → മുകളിൽ ⋮ → Add to Home screen → Install"),p("iPhone: Safari-ൽ തുറക്കുക → Share ബട്ടൺ → Add to Home Screen"),p("WhatsApp-ൽ നിന്ന് തുറന്നതാണെങ്കിൽ ആദ്യം Chrome-ൽ തുറക്കുക.","mut"),btn("ശരി",close,"go"))}
+// offline: keep the app on the phone and tell the user when there is no internet
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(e=>console.warn(e));
+addEventListener("online",()=>render());addEventListener("offline",()=>render());
 function render(){
  const out=()=>btn("ലോഗൗട്ട്",()=>{sel={};popped="";shown.clear();blocked="";auth.signOut()});
  const head=me&&row(el("b",{textContent:me.admin?"അഡ്മിൻ":"രക്ഷിതാവ്"}),me.admin&&me.cls&&el("select",{ariaLabel:"ക്ലാസ്",onchange:e=>{me.cls=e.target.value;sel={};subscribe()}},me.classes.map(c=>el("option",{value:c,textContent:"ക്ലാസ് "+c,selected:c===me.cls}))),out());
  const view=!me?login():me.admin&&!me.cls?[head,h("ഏത് ക്ലാസ് വേണം?"),el("div",{className:"menu"},me.classes.map(c=>btn("ക്ലാസ് "+c,()=>{me.cls=c;page="home";sel={};subscribe()},"go")))]:[head,el("div",{className:"menu"},(me.sadr?[...MENU,["approve","👥 അംഗീകാരം"]]:MENU).map(m=>{const i=m[1].indexOf(" "),b=btn("",()=>{page=m[0];render()},page===m[0]?"go":"");b.append(el("span",{textContent:m[1].slice(0,i)}),el("span",{textContent:m[1].slice(i+1)}));return b})),...V[page](),btn("📞 About us · ഞങ്ങളെ ബന്ധപ്പെടുക",about)];
- app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},view,!installed()&&btn("📲 ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക",install),me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mandoor Baqavi"})));
+ app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},!navigator.onLine&&p("📴 ഇന്റർനെറ്റ് ഇല്ല. സേവ് ചെയ്യുന്നത് നെറ്റ് വരുമ്പോൾ അയയ്ക്കും. നിസ്കാരം അന്ന് തന്നെ നെറ്റ് ഓൺ ചെയ്യണം.","warn"),view,!installed()&&btn("📲 ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക",install),me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mandoor Baqavi"})));
  if(me&&!me.admin){const g=kids().flatMap(s=>pending(s.id)).find(g=>!g.blocked);if(g&&popped!==g.sid+g.ret){popped=g.sid+g.ret;modal(p(sname(g.sid)+": ലീവ് ലെറ്റർ ഇന്ന് തന്നെ സമർപ്പിക്കണം","warn"),letterForm(g),btn("പിന്നീട്",close))}}
  nudge();if(me&&greet)modal(btn("ശരി",close,"go"))}
 auth.onAuthStateChanged(u=>{if(!busy)start(u)});

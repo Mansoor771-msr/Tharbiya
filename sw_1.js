@@ -1,0 +1,16 @@
+// Keeps a copy of the app on the phone so it opens without internet.
+// Own files: network first (updates arrive at once), saved copy when offline.
+const CACHE="tharbiya-1";
+const SDK=["app","auth","firestore"].map(n=>"https://www.gstatic.com/firebasejs/10.12.2/firebase-"+n+"-compat.js");
+const OWN=["./","manifest.json","icon-192.png","icon-512.png"];
+self.addEventListener("install",e=>{self.skipWaiting();
+ e.waitUntil(caches.open(CACHE).then(c=>Promise.all([...OWN,...SDK].map(u=>fetch(u,u.startsWith("https")?{mode:"no-cors"}:{cache:"no-cache"}).then(r=>{if(r.ok||r.type==="opaque")return c.put(u,r)}).catch(()=>{})))))});
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!=="GET")return;
+ const own=u.origin===location.origin;
+ // fonts and the Firebase library never change for a given address; database calls are left alone
+ const fixed=u.hostname==="fonts.gstatic.com"||u.hostname==="fonts.googleapis.com"||(u.hostname==="www.gstatic.com"&&u.pathname.startsWith("/firebasejs/"));
+ if(!own&&!fixed)return;
+ const save=res=>{if(res.ok||res.type==="opaque"){const copy=res.clone();e.waitUntil(caches.open(CACHE).then(c=>c.put(r,copy)))}return res};
+ e.respondWith(fixed?caches.match(r).then(hit=>hit||fetch(r).then(save))
+  :fetch(r,{cache:"no-cache"}).then(save).catch(()=>caches.match(r,{ignoreSearch:true}).then(hit=>hit||caches.match("./"))))});
