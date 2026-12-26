@@ -71,7 +71,7 @@ button,input,select,textarea{border-radius:12px}
 @keyframes f1{to{transform:rotateX(-90deg)}}@keyframes f2{to{transform:rotateX(0)}}
 @media (prefers-reduced-motion:reduce){.f1,.f2{display:none}}
 </style>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v17</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v18</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -369,6 +369,21 @@ const QUIZ=[
 [["ഖുർആനിൽ എത്ര സൂറത്തുകൾ?","114","110","124","104"],["ഖുർആനിൽ എത്ര ജുസ്അ്?","30","25","40","20"],["ഏറ്റവും വലിയ സൂറത്ത്?","അൽ ബഖറ","ആലു ഇംറാൻ","അന്നിസാഅ്","യാസീൻ"],["ഏറ്റവും ചെറിയ സൂറത്ത്?","അൽ കൗസർ","അൽ ഇഖ്‌ലാസ്","അന്നാസ്","അൽ അസ്ർ"],["ഈമാൻ കാര്യങ്ങൾ എത്ര?","6","5","7","4"],["സുബ്ഹിയുടെ ഫർള് എത്ര റക്അത്ത്?","2","3","4","1"],["മഗ്‌രിബിന്റെ ഫർള് എത്ര റക്അത്ത്?","3","2","4","5"],["നബി (സ) ജനിച്ച സ്ഥലം?","മക്ക","മദീന","ത്വാഇഫ്","ജറുസലേം"],["നബി (സ) ഹിജ്‌റ പോയത് എങ്ങോട്ട്?","മദീന","ത്വാഇഫ്","ശാം","യമൻ"],["വഹ്‌യുമായി വരുന്ന മലക്ക്?","ജിബ്‌രീൽ (അ)","മീകാഈൽ (അ)","ഇസ്‌റാഫീൽ (അ)","അസ്‌റാഈൽ (അ)"],["ആദ്യം ഇറങ്ങിയ വചനം തുടങ്ങുന്നത്?","ഇഖ്‌റഅ്","ഖുൽ","അൽഹംദു","അലിഫ് ലാം മീം"],["കപ്പൽ നിർമ്മിച്ച പ്രവാചകൻ?","നൂഹ് നബി (അ)","യൂനുസ് നബി (അ)","ഹൂദ് നബി (അ)","ലൂത്ത് നബി (അ)"],["നബി (സ)യുടെ മാതാവ്?","ആമിന ബീവി","ഹലീമ ബീവി","ഖദീജ ബീവി","ഫാത്വിമ ബീവി"],["ചെറിയ പെരുന്നാൾ ഏത് മാസം?","ശവ്വാൽ","റമളാൻ","ദുൽഹിജ്ജ","ശഅ്ബാൻ"]],
 [["ഒന്നാം ഖലീഫ?","അബൂബക്കർ (റ)","ഉമർ (റ)","ഉസ്‌മാൻ (റ)","അലി (റ)"],["രണ്ടാം ഖലീഫ?","ഉമർ (റ)","അബൂബക്കർ (റ)","അലി (റ)","ഉസ്‌മാൻ (റ)"],["ബദ്ർ യുദ്ധം നടന്ന ഹിജ്‌റ വർഷം?","2","1","3","5"],["തുടക്കത്തിൽ ബിസ്മി ഇല്ലാത്ത സൂറത്ത്?","അത്തൗബ","അൽ അൻഫാൽ","യാസീൻ","അന്നംല്"],["രണ്ട് തവണ ബിസ്മി ഉള്ള സൂറത്ത്?","അന്നംല്","അത്തൗബ","അൽ ബഖറ","അന്നഹ്ൽ"],["ഖുർആൻ അവതരണം എത്ര വർഷം കൊണ്ട്?","ഏകദേശം 23","10","13","40"],["ആയിരം മാസത്തേക്കാൾ ഉത്തമമായ രാവ്?","ലൈലത്തുൽ ഖദ്ർ","ബറാഅത്ത് രാവ്","മിഅ്റാജ് രാവ്","അറഫ രാവ്"],["അറഫാ ദിനം എന്ന്?","ദുൽഹിജ്ജ 9","ദുൽഹിജ്ജ 10","മുഹർറം 10","റമളാൻ 27"],["ആദ്യമായി ഇസ്‌ലാം സ്വീകരിച്ച വനിത?","ഖദീജ (റ)","ആഇശ (റ)","ഫാത്വിമ (റ)","സുമയ്യ (റ)"],["ആദ്യത്തെ മുഅദ്ദിൻ?","ബിലാൽ (റ)","അനസ് (റ)","സൽമാൻ (റ)","സൈദ് (റ)"],["ആദ്യ വഹ്‌യ് ഇറങ്ങിയത് എവിടെ?","ഹിറാ ഗുഹ","സൗർ ഗുഹ","അറഫ","മസ്ജിദുന്നബവി"],["ഇമാം ശാഫിഈ (റ) ജനിച്ച സ്ഥലം?","ഗസ്സ","മക്ക","ബഗ്ദാദ്","ഈജിപ്ത്"]]];
 const quizGroup=cls=>{const n=+level(cls);return n&&n<=3?0:n&&n<=7?1:2};
+// old papers published by other sites; we only link to them
+const MG=x=>"https://www.madrasaguide.online/p/class-"+x+".html",TR=x=>"https://www.tricktrendz.online/p/"+x+".html";
+const PAPERS={"1":[MG("1-samastha-madrasa-annual-exam_39"),TR("skimvb-class-1-annual-question-papers")],
+"2":[MG("2-samastha-madrasa-annual-exam_46"),TR("class-2-annual-questions-skimvb")],
+"3":[MG("3-samastha-madrasa-annual-exam_21"),TR("class-3-annual-questions-skimvb")],
+"4":[MG("4-samastha-madrasa-annual-exam_10"),TR("class-4-questions-skimvb")],
+"5":[MG("5-samastha-madrasa-annual-exam_47")],
+"6":[MG("6-samastha-madrasa-annual-exam_88"),TR("skimvb-class-6-question-papers-2020-21")],
+"7":[MG("7-samastha-madrasa-annual-exam_54"),TR("class-7-skimvb-2021-question-papers")],
+"8":[MG("8-samastha-madrasa-annual-exam_92"),TR("class-8-skimvb-annual-question-papers")],
+"9":[MG("9-samastha-madrasa-annual-exam_70"),TR("class-9-samastha-annual-question-papers")],
+"10":[MG("10-samastha-madrasa-annual-exam_9"),TR("class-10-skimvb-annual-question-papers")],
+"+1":[TR("class-1-samastha-annual-question-papers")],
+"+2":[MG("2-samastha-madrasa-annual-exam_29"),TR("class-2-samastha-annual-question-papers")]};
+const paperLinks=cls=>{const l=PAPERS[level(cls)]||[];return l.length&&card(el("b",{textContent:"🌐 ഓൺലൈൻ ചോദ്യ പേപ്പറുകൾ · ക്ലാസ് "+level(cls)}),...l.map((u,i)=>link("📄 പേപ്പറുകൾ തുറക്കാം "+(l.length>1?i+1:""),u)),p("മറ്റ് വെബ്സൈറ്റുകളാണ്. ഇന്റർനെറ്റ് വേണം; പരസ്യങ്ങൾ ഉണ്ടാകാം.","mut"))};
 // one question at a time in the popup
 function quiz(list,n=0,score=0){if(n>=list.length)return modal(el("b",{textContent:"🏆 സ്കോർ: "+score+" / "+list.length}),p(score>=list.length*.8?"മാശാ അല്ലാഹ്! വളരെ നന്നായി":score>=list.length/2?"നന്നായി. ഒന്നുകൂടി ശ്രമിക്കാം":"പാഠം വായിച്ച് വീണ്ടും ശ്രമിക്കൂ"),btn("അടയ്ക്കുക",close,"go"));
  const[q,right,...wrong]=list[n],note=p(""),next=btn(n+1<list.length?"അടുത്തത് ▶":"സ്കോർ കാണുക",()=>quiz(list,n+1,score),"go");next.hidden=true;let done=false;
@@ -378,8 +393,8 @@ function modelPage(){const cls=curCls(),mine=db.lessons.filter(r=>r.kind&&r.cls=
  const add=v=>{db.lessons.unshift({id:id(),cls,...v});save();render()};
  const pool=[...shuffle(own.map(r=>[r.q,...r.opts])),...shuffle(QUIZ[quizGroup(cls)])].slice(0,15);
  return[clsTabs(cls),card(el("b",{textContent:"🧠 ക്വിസ് · ക്ലാസ് "+cls}),p(pool.length+" ചോദ്യങ്ങൾ"+(own.length?" (ഉസ്താദ് ചേർത്തത് "+own.length+")":""),"mut"),btn("ക്വിസ് തുടങ്ങാം",()=>quiz(shuffle(pool)),"go")),
-  h("പഴയ ചോദ്യ പേപ്പറുകൾ"),...papers.map(r=>card(el("b",{textContent:r.title}),r.img&&el("img",{src:r.img,alt:r.title,style:"cursor:pointer;max-height:160px;object-fit:cover;object-position:top",onclick:()=>modal(el("img",{src:r.img,alt:r.title,style:"width:100%"}),btn("അടയ്ക്കുക",close,"go"))}),r.url&&link("📄 പേപ്പർ തുറക്കുക",r.url),me.admin&&del("lessons",r))),!papers.length&&p("ചോദ്യ പേപ്പർ ചേർത്തിട്ടില്ല","mut"),
-  me.admin&&h("ചോദ്യ പേപ്പർ ചേർക്കുക"),me.admin&&form([["title","പേര് (ഉദാ: 2025 വാർഷികം ഫിഖ്ഹ്)"],["file","ഫോട്ടോ","file"],["url","അല്ലെങ്കിൽ PDF ലിങ്ക് (നിർബന്ധമില്ല)"]],"പേപ്പർ ചേർക്കുക",v=>{
+  h("പഴയ ചോദ്യ പേപ്പറുകൾ"),paperLinks(cls),...papers.map(r=>card(el("b",{textContent:r.title}),r.img&&el("img",{src:r.img,alt:r.title,style:"cursor:pointer;max-height:160px;object-fit:cover;object-position:top",onclick:()=>modal(el("img",{src:r.img,alt:r.title,style:"width:100%"}),btn("അടയ്ക്കുക",close,"go"))}),r.url&&link("📄 പേപ്പർ തുറക്കുക",r.url),me.admin&&del("lessons",r))),
+  me.admin&&h("ചോദ്യ പേപ്പർ ചേർക്കുക (നിർബന്ധമില്ല)"),me.admin&&form([["title","പേര് (ഉദാ: 2025 വാർഷികം ഫിഖ്ഹ്)"],["file","ഫോട്ടോ","file"],["url","അല്ലെങ്കിൽ PDF ലിങ്ക് (നിർബന്ധമില്ല)"]],"പേപ്പർ ചേർക്കുക",v=>{
    if(v.url&&!/^https:\/\//i.test(v.url))return toast("ലിങ്ക് https:// വെച്ച് തുടങ്ങണം");if(!v.file){if(!v.url)return toast("ഫോട്ടോ അല്ലെങ്കിൽ ലിങ്ക് ചേർക്കുക");return add({kind:"paper",title:v.title,url:v.url})}
    const im=new Image();im.onload=()=>{const k=Math.min(1,1100/im.width,2000/im.height),c=el("canvas",{width:im.width*k,height:im.height*k});c.getContext("2d").drawImage(im,0,0,c.width,c.height);const img=c.toDataURL("image/jpeg",.65);if(img.length>900000)return toast("ഫോട്ടോ വളരെ വലുതാണ്");add({kind:"paper",title:v.title,url:v.url,img})};im.onerror=()=>toast("ഫോട്ടോ തുറക്കാൻ പറ്റിയില്ല");im.src=URL.createObjectURL(v.file)}),
   me.admin&&h("ക്വിസ് ചോദ്യം ചേർക്കുക"),me.admin&&form([["q","ചോദ്യം"],["a","ശരിയുത്തരം"],["b","തെറ്റായ ഉത്തരം 1"],["c","തെറ്റായ ഉത്തരം 2"],["d","തെറ്റായ ഉത്തരം 3"]],"ചോദ്യം ചേർക്കുക",v=>add({kind:"quiz",q:v.q,opts:[v.a,v.b,v.c,v.d]})),
