@@ -59,8 +59,19 @@ button,input,select,textarea{border-radius:12px}
 .rsign{display:flex;justify-content:space-between;margin:34px 14px 4px;font-size:.75rem}.rsign span{border-top:1px solid #14322a;padding-top:2px;min-width:70px;text-align:center}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body *{visibility:hidden}.printing,.printing *{visibility:visible}.printing{position:absolute;left:0;top:0;width:100%}#pop{position:static;display:block;background:none}#pop>div{max-height:none;overflow:visible}}
 .lnk{display:block;text-align:center;padding:9px;border:1.5px solid var(--line);border-radius:12px;color:var(--acc);text-decoration:none;font-weight:700;overflow-wrap:anywhere}
+.cd{background:linear-gradient(var(--hero),var(--hero2));border:2px solid var(--gold);border-radius:16px;padding:8px 10px 10px;text-align:center;color:#f3dc9d}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}.cols>div{display:flex;flex-direction:column;gap:2px;min-width:0}.cols small{font-size:.72rem}
+.ft{position:relative;height:56px;perspective:220px;font:700 1.9rem/56px system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#0a4f43}
+.ft::after{content:"";position:absolute;left:0;right:0;top:27.5px;height:1px;background:#0a4f4355;z-index:3}
+.half{position:absolute;left:0;right:0;height:28px;overflow:hidden;background:#fffdf6;backface-visibility:hidden}
+.half span{display:block;height:56px}
+.up{top:0;border-radius:10px 10px 0 0;background:#f4edd8;transform-origin:bottom}
+.dn{top:28px;border-radius:0 0 10px 10px;transform-origin:top;box-shadow:0 3px 6px #0005}.dn span{margin-top:-28px}
+.f1{z-index:2;animation:f1 .3s ease-in forwards}.f2{z-index:2;transform:rotateX(90deg);animation:f2 .3s .3s ease-out forwards}
+@keyframes f1{to{transform:rotateX(-90deg)}}@keyframes f2{to{transform:rotateX(0)}}
+@media (prefers-reduced-motion:reduce){.f1,.f2{display:none}}
 </style>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v16</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v17</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -163,7 +174,7 @@ function records(list,fields,show){const mine=db[list].filter(inScope);
 // shared lists: admin adds, everyone (or admin only) views
 function listing(list,fields,show,extra){return[me.admin&&form(fields,"ചേർക്കുക",v=>{db[list].unshift({id:id(),cls:me.cls,...v});save();render()}),...db[list].filter(r=>!r.kind&&seen(r)).map(r=>card(row(p(show(r)),me.admin&&del(list,r)),extra&&extra(r))),!db[list].some(r=>!r.kind&&seen(r))&&p("ഒന്നും ഇല്ല","mut")]}
 const V={
-home(){const k=me.admin?[]:kids();return[...(me.admin?[me.cls]:myClasses()).map(countdown),card(p("📅 "+today()),p(hijri(),"mut")),timesCard(),...k.flatMap(s=>pending(s.id).map(g=>card(p(s.name+": "+g.from+" ലീവ്","warn"),g.blocked?p("സമയം കഴിഞ്ഞതിനാൽ ലീവ് ലെറ്റർ ലോക്ക് ആയി. ഉസ്താദിനെ ബന്ധപ്പെടുക.","mut"):letterForm(g)))),...db.msgs.filter(m=>k.some(s=>s.id===m.sid)).slice(0,3).map(m=>card(p(m.text),p(m.date,"mut"))),h("സമ്മറി"),...summary(scope())]},
+home(){const k=me.admin?[]:kids();return[card(p("📅 "+today()),p(hijri(),"mut")),timesCard(),...k.flatMap(s=>pending(s.id).map(g=>card(p(s.name+": "+g.from+" ലീവ്","warn"),g.blocked?p("സമയം കഴിഞ്ഞതിനാൽ ലീവ് ലെറ്റർ ലോക്ക് ആയി. ഉസ്താദിനെ ബന്ധപ്പെടുക.","mut"):letterForm(g)))),...db.msgs.filter(m=>k.some(s=>s.id===m.sid)).slice(0,3).map(m=>card(p(m.text),p(m.date,"mut"))),h("സമ്മറി"),...summary(scope())]},
 students(){if(!me.admin)return[addChild(),...kids().map(s=>card(el("b",{textContent:s.name}),p("അഡ്മിഷൻ: "+s.adm+" · ക്ലാസ് "+s.cls),p("രക്ഷിതാവ്: "+s.parent+" · "+s.phone)))];
  const e=stu(sel.edit)||{};return[me.sadr&&btn("🎓 അടുത്ത ക്ലാസിലേക്ക് മാറ്റുക",()=>{sel.promo=!sel.promo;render()},"go"),me.sadr&&sel.promo&&promotion(),me.sadr&&splitBox(),h(e.id?"തിരുത്തുക":"പുതിയ അഡ്മിഷൻ"),form([["adm","അഡ്മിഷൻ നമ്പർ","text",null,e.adm],["name","കുട്ടിയുടെ പേര്","text",null,e.name],["cls","ക്ലാസ്","select",me.sadr?CLS:[me.cls],me.cls],["parent","രക്ഷിതാവ്","text",null,e.parent],["phone","രക്ഷിതാവിന്റെ ഫോൺ (നിർബന്ധമില്ല)","tel",null,e.phone]],"സേവ്",v=>{if(e.id)Object.assign(e,v);else{const code=newCode();db.students.push({id:code,code,...v});toast("സ്റ്റുഡന്റ് ഐഡി: "+code+". ഇത് രക്ഷിതാവിന് മാത്രം കൊടുക്കുക.")}sel.edit=null;save();render()}),...scope().map(s=>card(p("ഐഡി: "+s.code+(linked(s.id)?" · അക്കൗണ്ട് ഉണ്ട്":""),"warn"),linked(s.id)&&btn("പാസ്‌വേഡ് റീസെറ്റ്",()=>{fs.doc("claims/"+s.id).delete().catch(failed);toast("അക്കൗണ്ടിൽ നിന്ന് ഒഴിവാക്കി. ഐഡി വെച്ച് രക്ഷിതാവിന് വീണ്ടും സൈൻ അപ്പ് ചെയ്യാം.")}),row(p(s.adm+" · "+s.name+" · "+s.cls),row(btn("തിരുത്തുക",()=>{sel.edit=s.id;render();scrollTo(0,0)}),del("students",s)))))]},
 attendance(){if(!me.admin)return kids().map(s=>card(el("b",{textContent:s.name}),...Object.keys(db.att).sort().reverse().filter(d=>db.att[d][s.id]).map(d=>p(d+" "+(db.att[d][s.id]==="P"?"✅ ഹാജർ":"❌ അവധി")))));
@@ -329,9 +340,15 @@ const examStart=cls=>{const d=Object.keys(ttFor(cls)).sort()[0];if(d)return new 
 const dayAfter=d=>{const x=new Date(d+"T12:00");x.setDate(x.getDate()+1);return iso(x)};
 const examOn=(cls,d)=>ttFor(cls)[d];
 const nice=d=>d.split("-").reverse().join("-")+" "+["ഞായർ","തിങ്കൾ","ചൊവ്വ","ബുധൻ","വ്യാഴം","വെള്ളി","ശനി"][new Date(d+"T12:00").getDay()];
-function leftText(cls){const ms=examStart(cls)-Date.now();if(!(ms>0))return"";const s=Math.floor(ms/1000);return Math.floor(s/86400)+" ദിവസം "+Math.floor(s%86400/3600)+" മണിക്കൂർ "+Math.floor(s%3600/60)+" മിനിറ്റ് "+s%60+" സെക്കൻഡ്"}
-function countdown(cls){return leftText(cls)&&card(el("b",{textContent:"⏳ ക്ലാസ് "+cls+" വാർഷിക പരീക്ഷയ്ക്ക്"}),el("div",{className:"cd warn",title:cls,style:"font-size:1.15rem;text-align:center;font-variant-numeric:tabular-nums",textContent:leftText(cls)}))}
-setInterval(()=>document.querySelectorAll(".cd").forEach(e=>e.textContent=leftText(e.title)),1000);
+// flip-calendar countdown: days, hours, minutes, seconds
+const leftParts=cls=>{const t=Math.max(0,Math.floor((examStart(cls)-Date.now())/1000))||0;return[Math.floor(t/86400),Math.floor(t%86400/3600),Math.floor(t%3600/60),t%60].map(n=>String(n).padStart(2,"0"))};
+const half=(cls,v)=>el("div",{className:"half "+cls},el("span",{textContent:v}));
+function tile(v){const t=el("div",{className:"ft"},half("up",v),half("dn",v));t.dataset.v=v;return t}
+function flip(t,v){const old=t.dataset.v;if(old===v)return;t.dataset.v=v;t.replaceChildren(half("up",v),half("dn",old),half("up f1",old),half("dn f2",v));
+ setTimeout(()=>{if(t.dataset.v===v)t.replaceChildren(half("up",v),half("dn",v))},700)}
+function countdown(cls){if(!(examStart(cls)>Date.now()))return false;const box=el("div",{className:"cd"},el("b",{textContent:"⏳ ക്ലാസ് "+cls+" വാർഷിക പരീക്ഷയ്ക്ക്"}),
+ el("div",{className:"cols"},leftParts(cls).map((v,i)=>el("div",{},tile(v),el("small",{textContent:["ദിവസം","മണിക്കൂർ","മിനിറ്റ്","സെക്കൻഡ്"][i]})))));box.dataset.cls=cls;return box}
+setInterval(()=>document.querySelectorAll(".cd").forEach(b=>{const v=leftParts(b.dataset.cls);b.querySelectorAll(".ft").forEach((t,i)=>flip(t,v[i]))}),1000);
 // lines for the welcome popup
 function examLines(){if(!me)return[];const d=today(),out=[];
  for(const c of me.admin?(me.cls?[me.cls]:[]):myClasses()){const now=examOn(c,d),next=examOn(c,dayAfter(d)),start=examStart(c);
@@ -342,7 +359,7 @@ function examLines(){if(!me)return[];const d=today(),out=[];
 function examPage(){const cls=curCls(),l=level(cls),tt=ttFor(cls),days=Object.keys(tt).sort(),changed=!!(exam().tt||{})[l];
  const store=t=>{const x={...exam(),tt:{...(exam().tt||{})}};if(t)x.tt[l]=t;else delete x.tt[l];db.exam=x;save();render()};
  const setTt=(d,s)=>{const t={...tt};if(s)t[d]=s;else delete t[d];store(t)};
- return[countdown(cls),clsTabs(cls),h("ക്ലാസ് "+cls+" പരീക്ഷാ ടൈംടേബിൾ"),...days.map(d=>card(row(el("div",{},el("b",{textContent:tt[d]}),p(nice(d)+" · "+examTime(cls,d).join(" – "),"mut")),me.sadr&&btn("✕",()=>setTt(d))))),!days.length&&p(l==="10"||l==="+2"?"ഈ ക്ലാസിന് പൊതു പരീക്ഷയാണ്.":"ടൈംടേബിൾ ചേർത്തിട്ടില്ല","mut"),
+ return[clsTabs(cls),h("ക്ലാസ് "+cls+" പരീക്ഷാ ടൈംടേബിൾ"),...days.map(d=>card(row(el("div",{},el("b",{textContent:tt[d]}),p(nice(d)+" · "+examTime(cls,d).join(" – "),"mut")),me.sadr&&btn("✕",()=>setTt(d))))),!days.length&&p(l==="10"||l==="+2"?"ഈ ക്ലാസിന് പൊതു പരീക്ഷയാണ്.":"ടൈംടേബിൾ ചേർത്തിട്ടില്ല","mut"),
   me.sadr&&changed&&TABLE[l]&&btn("സമസ്ത ടൈംടേബിളിലേക്ക് തിരിച്ചു പോകുക",()=>store(null)),
   me.sadr&&form([["d","തീയതി","date"],["s","വിഷയം","select",subjects(cls)]],"ടൈംടേബിളിൽ ചേർക്കുക",v=>setTt(v.d,v.s)),
   me.sadr&&h("ക്ലാസ് "+l+" വിഷയങ്ങൾ"),me.sadr&&form([["list","ഓരോ വരിയിൽ ഒരു വിഷയം","area",null,subjects(cls).join("\n")]],"വിഷയങ്ങൾ സേവ് ചെയ്യുക",v=>{const a=[...new Set(v.list.split("\n").map(x=>x.trim()).filter(Boolean))];if(!a.length)return;db.subs={...(db.subs||{}),[l]:a};save();render();toast("സേവ് ആയി ✅")})]}
@@ -458,7 +475,7 @@ function render(){
  const out=()=>btn("ലോഗൗട്ട്",()=>{sel={};popped="";shown.clear();blocked="";auth.signOut()});
  const head=me&&row(el("b",{textContent:me.admin?"അഡ്മിൻ":"രക്ഷിതാവ്"}),me.admin&&me.cls&&el("select",{ariaLabel:"ക്ലാസ്",onchange:e=>{me.cls=e.target.value;sel={};subscribe()}},me.classes.map(c=>el("option",{value:c,textContent:"ക്ലാസ് "+c,selected:c===me.cls}))),out());
  const view=!me?login():me.admin&&!me.cls?[head,h("ഏത് ക്ലാസ് വേണം?"),el("div",{className:"menu"},me.classes.map(c=>btn("ക്ലാസ് "+c,()=>{me.cls=c;page="home";sel={};subscribe()},"go")))]:[head,el("div",{className:"menu"},(me.sadr?[...MENU,["approve","👥 അംഗീകാരം"]]:MENU).filter(m=>m[0]!=="games"||hasGames()).map(m=>{const i=m[1].indexOf(" "),b=btn("",()=>{page=m[0];render()},page===m[0]?"go":"");b.append(el("span",{textContent:m[1].slice(0,i)}),el("span",{textContent:m[1].slice(i+1)}));return b})),...V[page](),btn("📞 About us · ഞങ്ങളെ ബന്ധപ്പെടുക",about)];
- app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},!navigator.onLine&&p("📴 ഇന്റർനെറ്റ് ഇല്ല. സേവ് ചെയ്യുന്നത് നെറ്റ് വരുമ്പോൾ അയയ്ക്കും. നിസ്കാരം അന്ന് തന്നെ നെറ്റ് ഓൺ ചെയ്യണം.","warn"),view,!installed()&&btn("📲 ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക",install),me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mandoor Baqavi"})));
+ app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},me&&(me.admin?(me.cls?[me.cls]:[]):myClasses()).map(countdown),!navigator.onLine&&p("📴 ഇന്റർനെറ്റ് ഇല്ല. സേവ് ചെയ്യുന്നത് നെറ്റ് വരുമ്പോൾ അയയ്ക്കും. നിസ്കാരം അന്ന് തന്നെ നെറ്റ് ഓൺ ചെയ്യണം.","warn"),view,!installed()&&btn("📲 ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക",install),me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mandoor Baqavi"})));
  if(me&&!me.admin){const g=kids().flatMap(s=>pending(s.id)).find(g=>!g.blocked);if(g&&popped!==g.sid+g.ret){popped=g.sid+g.ret;modal(p(sname(g.sid)+": ലീവ് ലെറ്റർ ഇന്ന് തന്നെ സമർപ്പിക്കണം","warn"),letterForm(g),btn("പിന്നീട്",close))}}
  nudge();if(me&&greet)modal(btn("ശരി",close,"go"))}
 auth.onAuthStateChanged(u=>{if(!busy)start(u)});
