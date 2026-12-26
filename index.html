@@ -60,7 +60,7 @@ button,input,select,textarea{border-radius:12px}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body *{visibility:hidden}.printing,.printing *{visibility:visible}.printing{position:absolute;left:0;top:0;width:100%}#pop{position:static;display:block;background:none}#pop>div{max-height:none;overflow:visible}}
 .lnk{display:block;text-align:center;padding:9px;border:1.5px solid var(--line);border-radius:12px;color:var(--acc);text-decoration:none;font-weight:700;overflow-wrap:anywhere}
 </style>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v13</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v16</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -163,7 +163,7 @@ function records(list,fields,show){const mine=db[list].filter(inScope);
 // shared lists: admin adds, everyone (or admin only) views
 function listing(list,fields,show,extra){return[me.admin&&form(fields,"ചേർക്കുക",v=>{db[list].unshift({id:id(),cls:me.cls,...v});save();render()}),...db[list].filter(r=>!r.kind&&seen(r)).map(r=>card(row(p(show(r)),me.admin&&del(list,r)),extra&&extra(r))),!db[list].some(r=>!r.kind&&seen(r))&&p("ഒന്നും ഇല്ല","mut")]}
 const V={
-home(){const k=me.admin?[]:kids();return[countdown(),card(p("📅 "+today()),p(hijri(),"mut")),timesCard(),...k.flatMap(s=>pending(s.id).map(g=>card(p(s.name+": "+g.from+" ലീവ്","warn"),g.blocked?p("സമയം കഴിഞ്ഞതിനാൽ ലീവ് ലെറ്റർ ലോക്ക് ആയി. ഉസ്താദിനെ ബന്ധപ്പെടുക.","mut"):letterForm(g)))),...db.msgs.filter(m=>k.some(s=>s.id===m.sid)).slice(0,3).map(m=>card(p(m.text),p(m.date,"mut"))),h("സമ്മറി"),...summary(scope())]},
+home(){const k=me.admin?[]:kids();return[...(me.admin?[me.cls]:myClasses()).map(countdown),card(p("📅 "+today()),p(hijri(),"mut")),timesCard(),...k.flatMap(s=>pending(s.id).map(g=>card(p(s.name+": "+g.from+" ലീവ്","warn"),g.blocked?p("സമയം കഴിഞ്ഞതിനാൽ ലീവ് ലെറ്റർ ലോക്ക് ആയി. ഉസ്താദിനെ ബന്ധപ്പെടുക.","mut"):letterForm(g)))),...db.msgs.filter(m=>k.some(s=>s.id===m.sid)).slice(0,3).map(m=>card(p(m.text),p(m.date,"mut"))),h("സമ്മറി"),...summary(scope())]},
 students(){if(!me.admin)return[addChild(),...kids().map(s=>card(el("b",{textContent:s.name}),p("അഡ്മിഷൻ: "+s.adm+" · ക്ലാസ് "+s.cls),p("രക്ഷിതാവ്: "+s.parent+" · "+s.phone)))];
  const e=stu(sel.edit)||{};return[me.sadr&&btn("🎓 അടുത്ത ക്ലാസിലേക്ക് മാറ്റുക",()=>{sel.promo=!sel.promo;render()},"go"),me.sadr&&sel.promo&&promotion(),me.sadr&&splitBox(),h(e.id?"തിരുത്തുക":"പുതിയ അഡ്മിഷൻ"),form([["adm","അഡ്മിഷൻ നമ്പർ","text",null,e.adm],["name","കുട്ടിയുടെ പേര്","text",null,e.name],["cls","ക്ലാസ്","select",me.sadr?CLS:[me.cls],me.cls],["parent","രക്ഷിതാവ്","text",null,e.parent],["phone","രക്ഷിതാവിന്റെ ഫോൺ (നിർബന്ധമില്ല)","tel",null,e.phone]],"സേവ്",v=>{if(e.id)Object.assign(e,v);else{const code=newCode();db.students.push({id:code,code,...v});toast("സ്റ്റുഡന്റ് ഐഡി: "+code+". ഇത് രക്ഷിതാവിന് മാത്രം കൊടുക്കുക.")}sel.edit=null;save();render()}),...scope().map(s=>card(p("ഐഡി: "+s.code+(linked(s.id)?" · അക്കൗണ്ട് ഉണ്ട്":""),"warn"),linked(s.id)&&btn("പാസ്‌വേഡ് റീസെറ്റ്",()=>{fs.doc("claims/"+s.id).delete().catch(failed);toast("അക്കൗണ്ടിൽ നിന്ന് ഒഴിവാക്കി. ഐഡി വെച്ച് രക്ഷിതാവിന് വീണ്ടും സൈൻ അപ്പ് ചെയ്യാം.")}),row(p(s.adm+" · "+s.name+" · "+s.cls),row(btn("തിരുത്തുക",()=>{sel.edit=s.id;render();scrollTo(0,0)}),del("students",s)))))]},
 attendance(){if(!me.admin)return kids().map(s=>card(el("b",{textContent:s.name}),...Object.keys(db.att).sort().reverse().filter(d=>db.att[d][s.id]).map(d=>p(d+" "+(db.att[d][s.id]==="P"?"✅ ഹാജർ":"❌ അവധി")))));
@@ -296,7 +296,20 @@ const clsTabs=cur=>{const list=myClasses();return list.length>1&&row(...list.map
 const curCls=()=>{const list=myClasses();return list.includes(sel.cls)?sel.cls:list[0]};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // subjects per class; Sadr can change them
-const defSubs=l=>{const n=+l;return n&&n<=2?["ഖുർആൻ","അറബി","അഖീദ","അഖ്‌ലാഖ്"]:n&&n<=5?["ഖുർആൻ","ഫിഖ്ഹ്","അഖീദ","താരീഖ്","അഖ്‌ലാഖ്"]:["ഖുർആൻ","ഫിഖ്ഹ്","അഖീദ","താരീഖ്","അഖ്‌ലാഖ്","തജ്‌വീദ്"]};
+const QH="ഖുർആൻ, ഹിഫ്ള്",FQ="ഫിഖ്ഹ്",AQ="അഖീദ",TK="താരീഖ്",TJ="തജ്‌വീദ്",LQ="ലിസാനുൽ ഖുർആൻ",DI="ദുറൂസുൽ ഇഹ്‌സാൻ",TF="തഫ്സീർ",DA="ദീനിയാത്ത്, അഖ്‌ലാഖ്, ഇംലാഅ്",TT1="തഫ്ഹീമുത്തിലാവ",AM="ദുറൂസ് അറബി മലയാളം";
+// SKJMCC annual examination (general) 2026-27
+const TABLE={"1":{"01-30":DA,"01-31":TT1,"02-01":AM},
+"2":{"01-24":QH,"01-25":FQ,"01-28":AQ,"01-31":LQ,"02-01":DI},
+"3":{"01-24":"ഖുർആൻ, തദ്‌രീബുത്തിലാവ, ഹിഫ്ള്","01-25":DI,"01-28":LQ,"01-30":AQ,"01-31":FQ,"02-01":TK},
+"4":{"01-24":"ഖുർആൻ, തദ്‌രീബുത്തിലാവ, ഹിഫ്ള്","01-27":DI,"01-28":LQ,"01-30":TK,"01-31":AQ,"02-01":FQ},
+"5":{"01-21":DI,"01-24":QH,"01-25":TJ,"01-27":LQ,"01-28":TK,"01-30":FQ},
+"6":{"01-21":FQ,"01-24":QH,"01-25":DI,"01-27":TK,"01-28":LQ,"01-30":TJ},
+"7":{"01-21":TK,"01-24":QH,"01-25":LQ,"01-27":TJ,"01-28":FQ,"01-30":DI},
+"8":{"01-21":DI,"01-24":QH,"01-25":FQ,"01-27":LQ,"01-28":TK},
+"9":{"01-21":LQ,"01-25":DI,"01-27":TK,"01-28":FQ},
+"+1":{"01-21":FQ,"01-25":TF,"01-27":LQ,"01-28":DI}};
+for(const l in TABLE)TABLE[l]=Object.fromEntries(Object.entries(TABLE[l]).map(([d,v])=>["2027-"+d,v]));
+const defSubs=l=>TABLE[l]?Object.values(TABLE[l]):["ഖുർആൻ",FQ,AQ,TK,"അഖ്‌ലാഖ്",TJ];
 const subjects=cls=>(db.subs||{})[level(cls)]||defSubs(level(cls));
 function putMark(sid,exam,sub,mark,max){const old=db.marks.find(m=>m.sid===sid&&m.exam===exam&&m.sub===sub);
  if(old)Object.assign(old,{mark,max});else db.marks.unshift({id:id(),sid,exam,sub,mark,max,cls:stu(sid).cls})}
@@ -308,25 +321,31 @@ function markEntry(){const subs=subjects(me.cls),one=!!sel.one;if(!scope().lengt
    if(!got.length)return toast("മാർക്ക് ചേർക്കുക");if(got.some(x=>+x[1]<0||+x[1]>+v.max))return toast("മാർക്ക് ആകെ മാർക്കിനേക്കാൾ കൂടരുത്");
    got.forEach(x=>putMark(v.sid,v.exam,x[0],x[1],v.max));sel.exam=v.exam;sel.max=v.max;sel.sid="";save();render();toast("മാർക്ക് സേവ് ആയി ✅")}))}
 // exam dates and countdown
-const exam=()=>db.exam||{},examStart=()=>exam().start?new Date(exam().start):null;
+const exam=()=>db.exam||{};
+// the printed table, unless the Sadr has changed that class
+const ttFor=cls=>(exam().tt||{})[level(cls)]||TABLE[level(cls)]||{};
+const examTime=(cls,d)=>{const n=+level(cls);return d==="2027-01-24"&&n>=2&&n<=4?["08:00","09:30"]:d==="2027-01-24"&&n>=5&&n<=8?["06:30","08:00"]:["06:30","08:30"]};
+const examStart=cls=>{const d=Object.keys(ttFor(cls)).sort()[0];if(d)return new Date(d+"T"+examTime(cls,d)[0]);return null};
 const dayAfter=d=>{const x=new Date(d+"T12:00");x.setDate(x.getDate()+1);return iso(x)};
-const examOn=(cls,d)=>((exam().tt||{})[level(cls)]||{})[d];
-function leftText(){const ms=examStart()-Date.now();if(!(ms>0))return"";const s=Math.floor(ms/1000);return Math.floor(s/86400)+" ദിവസം "+Math.floor(s%86400/3600)+" മണിക്കൂർ "+Math.floor(s%3600/60)+" മിനിറ്റ് "+s%60+" സെക്കൻഡ്"}
-function countdown(){return leftText()&&card(el("b",{textContent:"⏳ വാർഷിക പരീക്ഷയ്ക്ക്"}),el("div",{className:"cd warn",style:"font-size:1.15rem;text-align:center;font-variant-numeric:tabular-nums",textContent:leftText()}))}
-setInterval(()=>{const t=leftText();document.querySelectorAll(".cd").forEach(e=>e.textContent=t)},1000);
+const examOn=(cls,d)=>ttFor(cls)[d];
+const nice=d=>d.split("-").reverse().join("-")+" "+["ഞായർ","തിങ്കൾ","ചൊവ്വ","ബുധൻ","വ്യാഴം","വെള്ളി","ശനി"][new Date(d+"T12:00").getDay()];
+function leftText(cls){const ms=examStart(cls)-Date.now();if(!(ms>0))return"";const s=Math.floor(ms/1000);return Math.floor(s/86400)+" ദിവസം "+Math.floor(s%86400/3600)+" മണിക്കൂർ "+Math.floor(s%3600/60)+" മിനിറ്റ് "+s%60+" സെക്കൻഡ്"}
+function countdown(cls){return leftText(cls)&&card(el("b",{textContent:"⏳ ക്ലാസ് "+cls+" വാർഷിക പരീക്ഷയ്ക്ക്"}),el("div",{className:"cd warn",title:cls,style:"font-size:1.15rem;text-align:center;font-variant-numeric:tabular-nums",textContent:leftText(cls)}))}
+setInterval(()=>document.querySelectorAll(".cd").forEach(e=>e.textContent=leftText(e.title)),1000);
 // lines for the welcome popup
-function examLines(){if(!me)return[];const d=today(),out=[];let any=false;
- for(const c of me.admin?(me.cls?[me.cls]:[]):myClasses()){const now=examOn(c,d),next=examOn(c,dayAfter(d));
-  if(now){any=true;out.push(p("📝 ക്ലാസ് "+c+": ഇന്ന് "+now+" പരീക്ഷ. ആശംസകൾ!","warn"))}
-  if(next){any=true;out.push(p("📚 ക്ലാസ് "+c+": നാളെ "+next+" പരീക്ഷയാണ്. പഠിച്ചോ?","warn"))}}
- if(leftText()){out.push(p("⏳ വാർഷിക പരീക്ഷയ്ക്ക് "+Math.ceil((examStart()-Date.now())/864e5)+" ദിവസം","warn"));if(!any)out.push(p("ഇന്നത്തെ പാഠം പഠിച്ചോ? 📖"))}
+function examLines(){if(!me)return[];const d=today(),out=[];
+ for(const c of me.admin?(me.cls?[me.cls]:[]):myClasses()){const now=examOn(c,d),next=examOn(c,dayAfter(d)),start=examStart(c);
+  if(now)out.push(p("📝 ക്ലാസ് "+c+": ഇന്ന് "+now+" പരീക്ഷ. ആശംസകൾ!","warn"));
+  if(next)out.push(p("📚 ക്ലാസ് "+c+": നാളെ "+next+" പരീക്ഷയാണ്. പഠിച്ചോ?","warn"));
+  if(!now&&!next&&start>Date.now())out.push(p("⏳ ക്ലാസ് "+c+" പരീക്ഷയ്ക്ക് "+Math.ceil((start-Date.now())/864e5)+" ദിവസം. ഇന്നത്തെ പാഠം പഠിച്ചോ? 📖","warn"))}
  return out}
-function examPage(){const cls=curCls(),l=level(cls),tt=(exam().tt||{})[l]||{},days=Object.keys(tt).sort();
- const setTt=(d,s)=>{const x={...exam(),tt:{...(exam().tt||{})}},t={...tt};if(s)t[d]=s;else delete t[d];x.tt[l]=t;db.exam=x;save();render()};
- return[countdown(),clsTabs(cls),h("ക്ലാസ് "+cls+" പരീക്ഷാ ടൈംടേബിൾ"),...days.map(d=>card(row(p(d+" · "+tt[d]),me.sadr&&btn("✕",()=>setTt(d))))),!days.length&&p("ടൈംടേബിൾ ചേർത്തിട്ടില്ല","mut"),
+function examPage(){const cls=curCls(),l=level(cls),tt=ttFor(cls),days=Object.keys(tt).sort(),changed=!!(exam().tt||{})[l];
+ const store=t=>{const x={...exam(),tt:{...(exam().tt||{})}};if(t)x.tt[l]=t;else delete x.tt[l];db.exam=x;save();render()};
+ const setTt=(d,s)=>{const t={...tt};if(s)t[d]=s;else delete t[d];store(t)};
+ return[countdown(cls),clsTabs(cls),h("ക്ലാസ് "+cls+" പരീക്ഷാ ടൈംടേബിൾ"),...days.map(d=>card(row(el("div",{},el("b",{textContent:tt[d]}),p(nice(d)+" · "+examTime(cls,d).join(" – "),"mut")),me.sadr&&btn("✕",()=>setTt(d))))),!days.length&&p(l==="10"||l==="+2"?"ഈ ക്ലാസിന് പൊതു പരീക്ഷയാണ്.":"ടൈംടേബിൾ ചേർത്തിട്ടില്ല","mut"),
+  me.sadr&&changed&&TABLE[l]&&btn("സമസ്ത ടൈംടേബിളിലേക്ക് തിരിച്ചു പോകുക",()=>store(null)),
   me.sadr&&form([["d","തീയതി","date"],["s","വിഷയം","select",subjects(cls)]],"ടൈംടേബിളിൽ ചേർക്കുക",v=>setTt(v.d,v.s)),
-  me.sadr&&h("വാർഷിക പരീക്ഷ തുടങ്ങുന്നത്"),me.sadr&&form([["start","തീയതിയും സമയവും","datetime-local",null,exam().start||""]],"സേവ്",v=>{db.exam={...exam(),start:v.start};save();render();toast("കൗണ്ട്ഡൗൺ തുടങ്ങി ✅")}),
-  me.sadr&&h("ക്ലാസ് "+l+" വിഷയങ്ങൾ"),me.sadr&&form([["list","കോമ ഇട്ട് എഴുതുക","area",null,subjects(cls).join(", ")]],"വിഷയങ്ങൾ സേവ് ചെയ്യുക",v=>{const a=[...new Set(v.list.split(/[,\n]/).map(x=>x.trim()).filter(Boolean))];if(!a.length)return;db.subs={...(db.subs||{}),[l]:a};save();render();toast("സേവ് ആയി ✅")})]}
+  me.sadr&&h("ക്ലാസ് "+l+" വിഷയങ്ങൾ"),me.sadr&&form([["list","ഓരോ വരിയിൽ ഒരു വിഷയം","area",null,subjects(cls).join("\n")]],"വിഷയങ്ങൾ സേവ് ചെയ്യുക",v=>{const a=[...new Set(v.list.split("\n").map(x=>x.trim()).filter(Boolean))];if(!a.length)return;db.subs={...(db.subs||{}),[l]:a};save();render();toast("സേവ് ആയി ✅")})]}
 // general practice questions: the first option is the right one (shuffled when shown)
 const QUIZ=[
 [["ഇസ്‌ലാം കാര്യങ്ങൾ എത്ര?","5","6","4","7"],["ഒരു ദിവസം എത്ര ഫർള് നിസ്കാരം?","5","3","4","6"],["നമ്മുടെ വിശുദ്ധ ഗ്രന്ഥം?","ഖുർആൻ","തൗറാത്ത്","ഇഞ്ചീൽ","സബൂർ"],["അവസാനത്തെ പ്രവാചകൻ?","മുഹമ്മദ് നബി (സ)","ഈസാ നബി (അ)","മൂസാ നബി (അ)","ഇബ്‌റാഹീം നബി (അ)"],["ആദ്യത്തെ പ്രവാചകൻ?","ആദം നബി (അ)","നൂഹ് നബി (അ)","യൂസുഫ് നബി (അ)","മൂസാ നബി (അ)"],["നോമ്പ് ഫർളായ മാസം?","റമളാൻ","ശവ്വാൽ","മുഹർറം","റജബ്"],["ഹിജ്‌റ വർഷത്തിലെ ആദ്യ മാസം?","മുഹർറം","റമളാൻ","സഫർ","ദുൽഹിജ്ജ"],["നമ്മുടെ ഖിബ്‌ല?","കഅ്ബ","മസ്ജിദുന്നബവി","അറഫ","ഹിറാ ഗുഹ"],["ഭക്ഷണം തുടങ്ങുമ്പോൾ പറയേണ്ടത്?","ബിസ്മില്ലാഹ്","അൽഹംദുലില്ലാഹ്","സുബ്ഹാനല്ലാഹ്","അല്ലാഹു അക്ബർ"],["തുമ്മിയാൽ പറയേണ്ടത്?","അൽഹംദുലില്ലാഹ്","ബിസ്മില്ലാഹ്","മാശാ അല്ലാഹ്","ഇൻശാ അല്ലാഹ്"],["സലാം മടക്കുന്നത് എങ്ങനെ?","വഅലൈക്കുമുസ്സലാം","അൽഹംദുലില്ലാഹ്","ആമീൻ","ജസാകല്ലാഹ്"],["ഖുർആനിലെ ആദ്യ സൂറത്ത്?","അൽ ഫാതിഹ","അൽ ബഖറ","അന്നാസ്","അൽ ഇഖ്‌ലാസ്"]],
@@ -349,20 +368,22 @@ function modelPage(){const cls=curCls(),mine=db.lessons.filter(r=>r.kind&&r.cls=
   me.admin&&h("ക്വിസ് ചോദ്യം ചേർക്കുക"),me.admin&&form([["q","ചോദ്യം"],["a","ശരിയുത്തരം"],["b","തെറ്റായ ഉത്തരം 1"],["c","തെറ്റായ ഉത്തരം 2"],["d","തെറ്റായ ഉത്തരം 3"]],"ചോദ്യം ചേർക്കുക",v=>add({kind:"quiz",q:v.q,opts:[v.a,v.b,v.c,v.d]})),
   me.admin&&own.map(r=>card(row(p(r.q+" → "+r.opts[0]),del("lessons",r))))]}
 // games for classes 1 to 3
-const ABC="ا:അലിഫ് ب:ബാഅ് ت:താഅ് ث:സാഅ് ج:ജീം ح:ഹാഅ് خ:ഖാഅ് د:ദാൽ ذ:ദാൽ(ذ) ر:റാഅ് ز:സായ് س:സീൻ ش:ശീൻ ص:സ്വാദ് ض:ള്വാദ് ط:ത്വാഅ് ظ:ള്വാഅ് ع:ഐൻ غ:ഗൈൻ ف:ഫാഅ് ق:ഖാഫ് ك:കാഫ് ل:ലാം م:മീം ن:നൂൻ و:വാവ് ه:ഹാ ي:യാഅ്".split(" ").map(x=>x.split(":"));
+const ABC="ا:أَلِف ب:بَاء ت:تَاء ث:ثَاء ج:جِيم ح:حَاء خ:خَاء د:دَال ذ:ذَال ر:رَاء ز:زَاي س:سِين ش:شِين ص:صَاد ض:ضَاد ط:طَاء ظ:ظَاء ع:عَيْن غ:غَيْن ف:فَاء ق:قَاف ك:كَاف ل:لَام م:مِيم ن:نُون و:وَاو ه:هَاء ي:يَاء".split(" ").map(x=>x.split(":"));
 const WORDS=[["📖","كِتَاب","പുസ്തകം"],["🖊️","قَلَم","പേന"],["🏠","بَيْت","വീട്"],["🌙","قَمَر","ചന്ദ്രൻ"],["☀️","شَمْس","സൂര്യൻ"],["💧","مَاء","വെള്ളം"],["🚪","بَاب","വാതിൽ"],["🍎","تُفَّاح","ആപ്പിൾ"],["🐟","سَمَك","മീൻ"],["🐪","جَمَل","ഒട്ടകം"],["🦁","أَسَد","സിംഹം"],["🐘","فِيل","ആന"],["🌹","وَرْدَة","പൂവ്"],["🌳","شَجَرَة","മരം"]];
 const hasGames=()=>myClasses().some(c=>["1","2","3"].includes(level(c)));
 const big=(t,size)=>el("div",{textContent:t,dir:"auto",style:"text-align:center;font-size:"+size+";line-height:1.7"});
-function say(t){try{const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("ar"));if(!v)return;const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(t){try{const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;u.lang=v?v.lang:"ar-SA";u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+try{speechSynthesis.getVoices()}catch(e){}
+const hear=t=>btn("🔊 കേൾക്കാം",()=>say(t),"go");
 // pick-the-answer game: ten rounds
 function play(kind,n=0,stars=0){if(n>=10)return modal(big("🎉","3rem"),el("b",{textContent:"⭐ "+stars+" / 10"}),btn("വീണ്ടും കളിക്കാം",()=>play(kind),"go"),btn("അടയ്ക്കുക",close));
  const pool=kind==="word"?WORDS:ABC,four=shuffle(pool).slice(0,4),ans=four[Math.floor(Math.random()*4)],label=x=>kind==="word"?x[1]:x[0],note=p("");let done=false,first=true;
- const ask=kind==="word"?[big(ans[0],"4rem"),p(ans[2])]:[p("ഈ അക്ഷരം ഏത്?"),big(ans[1],"2rem")];
+ const ask=kind==="word"?[big(ans[0],"4rem"),p(ans[2]),hear(ans[1])]:[p("ഈ അക്ഷരം ഏത്?"),big(ans[1],"2.6rem"),hear(ans[1])];
  const choices=el("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},four.map(x=>btn(label(x),e=>{if(done)return;if(x===ans){done=true;if(first)stars++;say(label(x));e.currentTarget.className="go";note.textContent="✅ ശരി! 🌟";setTimeout(()=>{if(!pop.hidden&&note.isConnected)play(kind,n+1,stars)},900)}else{first=false;note.textContent="വീണ്ടും നോക്കൂ 🙂"}})));
  choices.querySelectorAll("button").forEach(b=>{b.style.fontSize="2rem";b.dir="rtl"});
- modal(p((n+1)+" / 10 · ⭐ "+stars,"mut"),...ask,choices,note,btn("നിർത്തുക",close))}
+ modal(p((n+1)+" / 10 · ⭐ "+stars,"mut"),...ask,choices,note,btn("നിർത്തുക",close));if(kind==="abc")say(ans[1])}
 function gamesPage(){const note=big("അക്ഷരത്തിൽ തൊടൂ","1.2rem");
- const board=el("div",{dir:"rtl",style:"display:grid;grid-template-columns:repeat(5,1fr);gap:6px"},ABC.map(([a,n])=>{const b=btn(a,()=>{note.textContent=a+" · "+n;say(a)});b.style.fontSize="1.8rem";return b}));
+ const board=el("div",{dir:"rtl",style:"display:grid;grid-template-columns:repeat(5,1fr);gap:6px"},ABC.map(([a,n])=>{const b=btn(a,()=>{note.textContent=a+"  "+n;say(n)});b.style.fontSize="1.8rem";return b}));
  return[card(el("b",{textContent:"🔤 അക്ഷരം കണ്ടുപിടിക്കാം"}),btn("കളിക്കാം",()=>play("abc"),"go")),card(el("b",{textContent:"🖼️ ചിത്രവും വാക്കും"}),btn("കളിക്കാം",()=>play("word"),"go")),card(el("b",{textContent:"അറബി അക്ഷരമാല"}),note,board)]}
 // contact links
 const link=(text,href)=>el("a",{textContent:text,href,target:"_blank",rel:"noopener",className:"lnk"});
