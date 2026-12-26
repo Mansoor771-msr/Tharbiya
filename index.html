@@ -60,7 +60,7 @@ button,input,select,textarea{border-radius:12px}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body *{visibility:hidden}.printing,.printing *{visibility:visible}.printing{position:absolute;left:0;top:0;width:100%}#pop{position:static;display:block;background:none}#pop>div{max-height:none;overflow:visible}}
 .lnk{display:block;text-align:center;padding:9px;border:1.5px solid var(--line);border-radius:12px;color:var(--acc);text-decoration:none;font-weight:700;overflow-wrap:anywhere}
 </style>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v12</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v13</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -79,7 +79,7 @@ function build(){const d={students:[],att:{},namaz:{},leaves:[],unlock:{},fees:[
   if(s[0]==="students"&&s.length===2)d.students.push({...v,id:s[1],code:s[1]});
   else if(s[0]==="students"){const sid=s[1],c=s[2],k=s[3];
    if(c==="att")(d.att[k]=d.att[k]||{})[sid]=v.v;else if(c==="namaz")(d.namaz[k]=d.namaz[k]||{})[sid]=[...v.a];else if(c==="unlocks")d.unlock[sid+k]=1;else d[c].push({...v,id:k,sid})}
-  else if(s[0]==="settings"){d.hadj=v.hadj||0;d.adj=v.adj||[];d.mname=v.mname||"";d.mplace=v.mplace||"";d.about=v.about||{}}
+  else if(s[0]==="settings"){d.hadj=v.hadj||0;d.adj=v.adj||[];d.mname=v.mname||"";d.mplace=v.mplace||"";d.about=v.about||{};d.subs=v.subs;d.exam=v.exam}
   else d[s[0]].push({...v,id:s[1]})}
  d.students.sort((a,b)=>String(a.adm).localeCompare(String(b.adm)));
  for(const c of ["leaves",...OWN,...SHARED])d[c].sort((a,b)=>(b.at||0)-(a.at||0));
@@ -92,7 +92,7 @@ function flatten(){const o={};
  for(const k in db.unlock)o["students/"+k.slice(0,-10)+"/unlocks/"+k.slice(-10)]={ok:true};
  for(const c of ["leaves",...OWN])for(const r of db[c]){const{id,sid,...v}=r;o["students/"+sid+"/"+c+"/"+id]={at:Date.now(),...v}}
  for(const c of SHARED)for(const r of db[c]){const{id,...v}=r;o[c+"/"+id]={at:Date.now(),...v}}
- if(db.hadj||db.adj.length||db.mname||Object.keys(db.about).length)o["settings/main"]={hadj:db.hadj,adj:db.adj,mname:db.mname,mplace:db.mplace,about:db.about};
+ if(db.hadj||db.adj.length||db.mname||Object.keys(db.about).length||db.subs||db.exam)o["settings/main"]={hadj:db.hadj,adj:db.adj,mname:db.mname,mplace:db.mplace,about:db.about,...(db.subs?{subs:db.subs}:{}),...(db.exam?{exam:db.exam}:{})};
  return o}
 const norm=v=>JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().filter(n=>n!=="at").map(n=>[n,x[n]])):x);
 const failed=e=>{console.error(e);toast("സേവ് ചെയ്യാൻ പറ്റിയില്ല ("+(e.code||e.message)+")")};
@@ -132,7 +132,7 @@ const card=(...k)=>el("div",{className:"card"},...k),row=(...k)=>el("div",{class
 const btn=(t,f,c)=>el("button",{type:"button",textContent:t,className:c||"",onclick:f});
 function toast(t){modal(p(t),btn("ശരി",close,"go"))}
 let greet=false;
-function modal(...k){if(greet){greet=false;k.unshift(el("div",{style:"text-align:center"},el("div",{textContent:"السَّلَامُ عَلَيْكُمْ",dir:"rtl",lang:"ar",style:"font-size:1.9rem;color:var(--acc);line-height:1.8"}),el("b",{textContent:"Assalamu Alaikum"}),p("🌙 "+hijri()),p("📅 "+gdate(),"mut"),...special().map(t=>p(t,"warn"))))}pop.replaceChildren(card(...k));pop.hidden=false}function close(){pop.hidden=true}
+function modal(...k){if(greet){greet=false;k.unshift(el("div",{style:"text-align:center"},el("div",{textContent:"السَّلَامُ عَلَيْكُمْ",dir:"rtl",lang:"ar",style:"font-size:1.9rem;color:var(--acc);line-height:1.8"}),el("b",{textContent:"Assalamu Alaikum"}),p("🌙 "+hijri()),p("📅 "+gdate(),"mut"),...special().map(t=>p(t,"warn")),...examLines()))}pop.replaceChildren(card(...k));pop.hidden=false}function close(){pop.hidden=true}
 function del(list,item){let sure=false;const b=btn("നീക്കുക",()=>{if(!sure){sure=true;b.textContent="ഉറപ്പാണോ?";return}db[list].splice(db[list].indexOf(item),1);save();render()});return b}
 // fields: [key,label,type,options,value]
 function form(fields,label,done){const f=el("form",{className:"card"}),ins={};
@@ -161,9 +161,9 @@ const sname=i=>stu(i)?stu(i).name:"(നീക്കിയ വിദ്യാർ�
 function records(list,fields,show){const mine=db[list].filter(inScope);
  return[me.admin&&scope().length&&form([["sid","വിദ്യാർത്ഥി","select",opts()],...fields],"ചേർക്കുക",v=>{db[list].unshift({id:id(),...v,...(list==="marks"?{cls:stu(v.sid).cls}:{})});save();render()}),...mine.map(r=>card(row(p(sname(r.sid)+" · "+show(r)),me.admin&&del(list,r)))),!mine.length&&p("ഒന്നും ഇല്ല","mut")]}
 // shared lists: admin adds, everyone (or admin only) views
-function listing(list,fields,show,extra){return[me.admin&&form(fields,"ചേർക്കുക",v=>{db[list].unshift({id:id(),cls:me.cls,...v});save();render()}),...db[list].filter(seen).map(r=>card(row(p(show(r)),me.admin&&del(list,r)),extra&&extra(r))),!db[list].filter(seen).length&&p("ഒന്നും ഇല്ല","mut")]}
+function listing(list,fields,show,extra){return[me.admin&&form(fields,"ചേർക്കുക",v=>{db[list].unshift({id:id(),cls:me.cls,...v});save();render()}),...db[list].filter(r=>!r.kind&&seen(r)).map(r=>card(row(p(show(r)),me.admin&&del(list,r)),extra&&extra(r))),!db[list].some(r=>!r.kind&&seen(r))&&p("ഒന്നും ഇല്ല","mut")]}
 const V={
-home(){const k=me.admin?[]:kids();return[card(p("📅 "+today()),p(hijri(),"mut")),timesCard(),...k.flatMap(s=>pending(s.id).map(g=>card(p(s.name+": "+g.from+" ലീവ്","warn"),g.blocked?p("സമയം കഴിഞ്ഞതിനാൽ ലീവ് ലെറ്റർ ലോക്ക് ആയി. ഉസ്താദിനെ ബന്ധപ്പെടുക.","mut"):letterForm(g)))),...db.msgs.filter(m=>k.some(s=>s.id===m.sid)).slice(0,3).map(m=>card(p(m.text),p(m.date,"mut"))),h("സമ്മറി"),...summary(scope())]},
+home(){const k=me.admin?[]:kids();return[countdown(),card(p("📅 "+today()),p(hijri(),"mut")),timesCard(),...k.flatMap(s=>pending(s.id).map(g=>card(p(s.name+": "+g.from+" ലീവ്","warn"),g.blocked?p("സമയം കഴിഞ്ഞതിനാൽ ലീവ് ലെറ്റർ ലോക്ക് ആയി. ഉസ്താദിനെ ബന്ധപ്പെടുക.","mut"):letterForm(g)))),...db.msgs.filter(m=>k.some(s=>s.id===m.sid)).slice(0,3).map(m=>card(p(m.text),p(m.date,"mut"))),h("സമ്മറി"),...summary(scope())]},
 students(){if(!me.admin)return[addChild(),...kids().map(s=>card(el("b",{textContent:s.name}),p("അഡ്മിഷൻ: "+s.adm+" · ക്ലാസ് "+s.cls),p("രക്ഷിതാവ്: "+s.parent+" · "+s.phone)))];
  const e=stu(sel.edit)||{};return[me.sadr&&btn("🎓 അടുത്ത ക്ലാസിലേക്ക് മാറ്റുക",()=>{sel.promo=!sel.promo;render()},"go"),me.sadr&&sel.promo&&promotion(),me.sadr&&splitBox(),h(e.id?"തിരുത്തുക":"പുതിയ അഡ്മിഷൻ"),form([["adm","അഡ്മിഷൻ നമ്പർ","text",null,e.adm],["name","കുട്ടിയുടെ പേര്","text",null,e.name],["cls","ക്ലാസ്","select",me.sadr?CLS:[me.cls],me.cls],["parent","രക്ഷിതാവ്","text",null,e.parent],["phone","രക്ഷിതാവിന്റെ ഫോൺ (നിർബന്ധമില്ല)","tel",null,e.phone]],"സേവ്",v=>{if(e.id)Object.assign(e,v);else{const code=newCode();db.students.push({id:code,code,...v});toast("സ്റ്റുഡന്റ് ഐഡി: "+code+". ഇത് രക്ഷിതാവിന് മാത്രം കൊടുക്കുക.")}sel.edit=null;save();render()}),...scope().map(s=>card(p("ഐഡി: "+s.code+(linked(s.id)?" · അക്കൗണ്ട് ഉണ്ട്":""),"warn"),linked(s.id)&&btn("പാസ്‌വേഡ് റീസെറ്റ്",()=>{fs.doc("claims/"+s.id).delete().catch(failed);toast("അക്കൗണ്ടിൽ നിന്ന് ഒഴിവാക്കി. ഐഡി വെച്ച് രക്ഷിതാവിന് വീണ്ടും സൈൻ അപ്പ് ചെയ്യാം.")}),row(p(s.adm+" · "+s.name+" · "+s.cls),row(btn("തിരുത്തുക",()=>{sel.edit=s.id;render();scrollTo(0,0)}),del("students",s)))))]},
 attendance(){if(!me.admin)return kids().map(s=>card(el("b",{textContent:s.name}),...Object.keys(db.att).sort().reverse().filter(d=>db.att[d][s.id]).map(d=>p(d+" "+(db.att[d][s.id]==="P"?"✅ ഹാജർ":"❌ അവധി")))));
@@ -178,18 +178,19 @@ fees:()=>records("fees",[["month","മാസം","month",null,month()],["amt","�
 marks:()=>{const list=scope(),sets=list.flatMap(st=>[...new Set(db.marks.filter(m=>m.sid===st.id).map(m=>m.exam))].map(x=>[st,x]));
  if(!me.admin)return sets.length?sets.map(([st,x])=>report(st,x)):[p("മാർക്ക് ലിസ്റ്റ് ആയിട്ടില്ല","mut")];
  return[sets.length&&h("പ്രോഗ്രസ് റിപ്പോർട്ട്"),...sets.map(([st,x])=>btn("📄 "+st.name+" · "+x,()=>modal(report(st,x),btn("അടയ്ക്കുക",close)))),h("മാർക്ക് ചേർക്കുക"),
-  ...records("marks",[["exam","പരീക്ഷ (ഉദാ: അർദ്ധ വാർഷികം)"],["sub","വിഷയം"],["mark","ലഭിച്ച മാർക്ക്","number"],["max","ആകെ മാർക്ക്","number"]],r=>r.exam+" · "+r.sub+": "+r.mark+"/"+r.max)]},
+  markEntry(),h("ചേർത്ത മാർക്കുകൾ"),...db.marks.filter(inScope).map(r=>card(row(p(sname(r.sid)+" · "+r.exam+" · "+r.sub+": "+r.mark+"/"+r.max),del("marks",r))))]},
 hifz:()=>records("hifz",[["text","ഹിഫ്ള് (സൂറത്ത് / ആയത്ത് വരെ)"]],r=>r.text),
 notices:()=>listing("notices",[["text","അറിയിപ്പ്","area"]],r=>r.text),
 lessons:()=>listing("lessons",[["text","പാഠഭാഗം / ടൈംടേബിൾ","area"]],r=>"ക്ലാസ് "+r.cls+": "+r.text),
 ustads:()=>listing("ustads",[["name","ഉസ്താദിന്റെ പേര്"],["phone","ഫോൺ","tel"]],r=>r.name+" · ക്ലാസ് "+r.cls+" · "+r.phone,r=>waLink(r.phone)),
 times:()=>[timesCard(),card(p(hijri()),p("സമയം തനിയെ കണക്കാക്കുന്നതാണ്. മഹല്ല് കലണ്ടറുമായി ഒത്തുനോക്കുക. ഹിജ്‌റ തീയതി ഒരു ദിവസം മാറാം.","mut")),me.sadr&&h("ഹിജ്‌റ തീയതി തിരുത്ത് (മാസപ്പിറവി)"),me.sadr&&form([["hadj","ദിവസം","select",["-2","-1","0","1","2"],String(db.hadj||0)]],"സേവ്",v=>{db.hadj=+v.hadj;save();render()}),me.sadr&&h("മഹല്ല് സമയവുമായി വ്യത്യാസം (മിനിറ്റ്)"),me.sadr&&form(NZ.map((n,i)=>["a"+i,n,"number",null,(db.adj||[])[i]||0]),"സേവ്",v=>{db.adj=NZ.map((n,i)=>+v["a"+i]||0);save();render()})],
+model:()=>modelPage(),games:()=>gamesPage(),exam:()=>examPage(),
 gallery:()=>[me.admin&&form([["cap","അടിക്കുറിപ്പ്"],["file","ഫോട്ടോ","file"]],"ചേർക്കുക",v=>{if(!v.file)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1000/im.width),c=el("canvas",{width:im.width*k,height:im.height*k});c.getContext("2d").drawImage(im,0,0,c.width,c.height);db.gallery.unshift({id:id(),cap:v.cap,img:c.toDataURL("image/jpeg",.7)});save();render()};im.src=URL.createObjectURL(v.file)}),...db.gallery.map(g=>card(el("img",{src:g.img,alt:g.cap,style:"cursor:pointer",onclick:()=>modal(el("img",{src:g.img,alt:g.cap,style:"width:100%;max-height:70vh;object-fit:contain"}),p(g.cap),btn("അടയ്ക്കുക",close,"go"))}),row(p(g.cap),me.admin&&del("gallery",g))))]
 ,approve:()=>{const box=el("div",{style:"display:flex;flex-direction:column;gap:10px"},p("ലോഡ് ചെയ്യുന്നു…","mut"));
  const draw=()=>fs.collection("admins").get().then(q=>box.replaceChildren(...q.docs.filter(d=>d.id!==me.uid).map(d=>{const v=d.data();return card(el("b",{textContent:v.user}),p("ക്ലാസ്: "+v.classes.join(", "),"mut"),row(p(v.approved?"അംഗീകരിച്ചു":"കാത്തിരിക്കുന്നു","warn"),btn("ക്ലാസ് മാറ്റുക",()=>editClasses(d.ref,v,draw)),btn(v.approved?"തടയുക":"അംഗീകരിക്കുക",()=>d.ref.update({approved:!v.approved}).then(draw).catch(failed),v.approved?"":"go")))}))).catch(failed);
  draw();return[backupCard(),h("ഉസ്താദുമാർ"),box]}
 };
-const MENU=[["home","🏠 ഹോം"],["students","🎓 വിദ്യാർത്ഥി"],["attendance","✅ ഹാജർ"],["namaz","🤲 നിസ്കാരം"],["leave","📝 ലീവ്"],["fees","💰 ഫീസ്"],["marks","📊 മാർക്ക്"],["hifz","📖 ഹിഫ്ള്"],["notices","📢 അറിയിപ്പ്"],["lessons","📚 പാഠം"],["ustads","👳 ഉസ്താദ്"],["times","🕰️ സമയം"],["gallery","🖼️ ഗാലറി"]];
+const MENU=[["home","🏠 ഹോം"],["students","🎓 വിദ്യാർത്ഥി"],["attendance","✅ ഹാജർ"],["namaz","🤲 നിസ്കാരം"],["leave","📝 ലീവ്"],["fees","💰 ഫീസ്"],["marks","📊 മാർക്ക്"],["hifz","📖 ഹിഫ്ള്"],["notices","📢 അറിയിപ്പ്"],["lessons","📚 പാഠം"],["ustads","👳 ഉസ്താദ്"],["times","🕰️ സമയം"],["gallery","🖼️ ഗാലറി"],["model","❓ ചോദ്യങ്ങൾ"],["exam","🗓️ പരീക്ഷ"],["games","🎮 ഗെയിം"]];
 // Kannur, IST. Fajr/Isha 18 degrees, Asr shadow 1x (Shafi). Result: minutes after midnight.
 function prayerMins(date){const LAT=11.8745,LNG=75.3704,r=Math.PI/180,[y,m,d]=date.split("-").map(Number);
  const at=hr=>{const n=Date.UTC(y,m-1,d)/864e5-10957.5+(hr-5.5)/24,g=(357.529+.98560028*n)*r,q=280.459+.98564736*n,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=(23.439-36e-8*n)*r;
@@ -289,6 +290,80 @@ async function backup(kind){if(!navigator.onLine)return toast("ബാക്ക�
   toast("ഫയൽ Downloads-ൽ സേവ് ആയി ✅")}
  catch(e){busy=false;console.error(e);toast("ബാക്കപ്പ് എടുക്കാൻ പറ്റിയില്ല ("+(e.code||e.message)+")")}}
 const backupCard=()=>card(el("b",{textContent:"💾 ബാക്കപ്പ്"}),p("ആഴ്ചയിൽ ഒരിക്കൽ എടുക്കുക. ഫയലിൽ കുട്ടികളുടെ വിവരങ്ങൾ ഉള്ളതിനാൽ ആർക്കും അയക്കരുത്.","mut"),btn("മുഴുവൻ ബാക്കപ്പ്",()=>backup("json"),"go"),btn("കുട്ടികളുടെ ലിസ്റ്റ് (Excel)",()=>backup("csv")));
+// ---- subjects, exams, model questions, games ----
+const myClasses=()=>me.admin?[me.cls]:[...new Set(kids().map(s=>s.cls))];
+const clsTabs=cur=>{const list=myClasses();return list.length>1&&row(...list.map(c=>btn("ക്ലാസ് "+c,()=>{sel.cls=c;render()},c===cur?"go":"")))};
+const curCls=()=>{const list=myClasses();return list.includes(sel.cls)?sel.cls:list[0]};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// subjects per class; Sadr can change them
+const defSubs=l=>{const n=+l;return n&&n<=2?["ഖുർആൻ","അറബി","അഖീദ","അഖ്‌ലാഖ്"]:n&&n<=5?["ഖുർആൻ","ഫിഖ്ഹ്","അഖീദ","താരീഖ്","അഖ്‌ലാഖ്"]:["ഖുർആൻ","ഫിഖ്ഹ്","അഖീദ","താരീഖ്","അഖ്‌ലാഖ്","തജ്‌വീദ്"]};
+const subjects=cls=>(db.subs||{})[level(cls)]||defSubs(level(cls));
+function putMark(sid,exam,sub,mark,max){const old=db.marks.find(m=>m.sid===sid&&m.exam===exam&&m.sub===sub);
+ if(old)Object.assign(old,{mark,max});else db.marks.unshift({id:id(),sid,exam,sub,mark,max,cls:stu(sid).cls})}
+function markEntry(){const subs=subjects(me.cls),one=!!sel.one;if(!scope().length)return p("ഈ ക്ലാസിൽ കുട്ടികൾ ഇല്ല","mut");
+ const top=[["sid","വിദ്യാർത്ഥി","select",opts(),sel.sid],["exam","പരീക്ഷ (ഉദാ: അർദ്ധ വാർഷികം)","text",null,sel.exam],["max",one?"ആകെ മാർക്ക്":"ഒരു വിഷയത്തിന്റെ ആകെ മാർക്ക്","number",null,sel.max||(one?"":100)]];
+ const marks=one?[["sub","വിഷയം","select",subs],["m0","ലഭിച്ച മാർക്ക്","number"]]:subs.map((s,i)=>["m"+i,s+" (നിർബന്ധമില്ല)","number"]);
+ return el("div",{style:"display:flex;flex-direction:column;gap:10px"},row(btn("എല്ലാ വിഷയവും",()=>{sel.one=false;render()},one?"":"go"),btn("ഒരു വിഷയം (മോഡൽ)",()=>{sel.one=true;render()},one?"go":"")),
+  form([...top,...marks],"മാർക്ക് സേവ് ചെയ്യുക",v=>{const got=one?[[v.sub,v.m0]]:subs.map((s,i)=>[s,v["m"+i]]).filter(x=>x[1]!=="");
+   if(!got.length)return toast("മാർക്ക് ചേർക്കുക");if(got.some(x=>+x[1]<0||+x[1]>+v.max))return toast("മാർക്ക് ആകെ മാർക്കിനേക്കാൾ കൂടരുത്");
+   got.forEach(x=>putMark(v.sid,v.exam,x[0],x[1],v.max));sel.exam=v.exam;sel.max=v.max;sel.sid="";save();render();toast("മാർക്ക് സേവ് ആയി ✅")}))}
+// exam dates and countdown
+const exam=()=>db.exam||{},examStart=()=>exam().start?new Date(exam().start):null;
+const dayAfter=d=>{const x=new Date(d+"T12:00");x.setDate(x.getDate()+1);return iso(x)};
+const examOn=(cls,d)=>((exam().tt||{})[level(cls)]||{})[d];
+function leftText(){const ms=examStart()-Date.now();if(!(ms>0))return"";const s=Math.floor(ms/1000);return Math.floor(s/86400)+" ദിവസം "+Math.floor(s%86400/3600)+" മണിക്കൂർ "+Math.floor(s%3600/60)+" മിനിറ്റ് "+s%60+" സെക്കൻഡ്"}
+function countdown(){return leftText()&&card(el("b",{textContent:"⏳ വാർഷിക പരീക്ഷയ്ക്ക്"}),el("div",{className:"cd warn",style:"font-size:1.15rem;text-align:center;font-variant-numeric:tabular-nums",textContent:leftText()}))}
+setInterval(()=>{const t=leftText();document.querySelectorAll(".cd").forEach(e=>e.textContent=t)},1000);
+// lines for the welcome popup
+function examLines(){if(!me)return[];const d=today(),out=[];let any=false;
+ for(const c of me.admin?(me.cls?[me.cls]:[]):myClasses()){const now=examOn(c,d),next=examOn(c,dayAfter(d));
+  if(now){any=true;out.push(p("📝 ക്ലാസ് "+c+": ഇന്ന് "+now+" പരീക്ഷ. ആശംസകൾ!","warn"))}
+  if(next){any=true;out.push(p("📚 ക്ലാസ് "+c+": നാളെ "+next+" പരീക്ഷയാണ്. പഠിച്ചോ?","warn"))}}
+ if(leftText()){out.push(p("⏳ വാർഷിക പരീക്ഷയ്ക്ക് "+Math.ceil((examStart()-Date.now())/864e5)+" ദിവസം","warn"));if(!any)out.push(p("ഇന്നത്തെ പാഠം പഠിച്ചോ? 📖"))}
+ return out}
+function examPage(){const cls=curCls(),l=level(cls),tt=(exam().tt||{})[l]||{},days=Object.keys(tt).sort();
+ const setTt=(d,s)=>{const x={...exam(),tt:{...(exam().tt||{})}},t={...tt};if(s)t[d]=s;else delete t[d];x.tt[l]=t;db.exam=x;save();render()};
+ return[countdown(),clsTabs(cls),h("ക്ലാസ് "+cls+" പരീക്ഷാ ടൈംടേബിൾ"),...days.map(d=>card(row(p(d+" · "+tt[d]),me.sadr&&btn("✕",()=>setTt(d))))),!days.length&&p("ടൈംടേബിൾ ചേർത്തിട്ടില്ല","mut"),
+  me.sadr&&form([["d","തീയതി","date"],["s","വിഷയം","select",subjects(cls)]],"ടൈംടേബിളിൽ ചേർക്കുക",v=>setTt(v.d,v.s)),
+  me.sadr&&h("വാർഷിക പരീക്ഷ തുടങ്ങുന്നത്"),me.sadr&&form([["start","തീയതിയും സമയവും","datetime-local",null,exam().start||""]],"സേവ്",v=>{db.exam={...exam(),start:v.start};save();render();toast("കൗണ്ട്ഡൗൺ തുടങ്ങി ✅")}),
+  me.sadr&&h("ക്ലാസ് "+l+" വിഷയങ്ങൾ"),me.sadr&&form([["list","കോമ ഇട്ട് എഴുതുക","area",null,subjects(cls).join(", ")]],"വിഷയങ്ങൾ സേവ് ചെയ്യുക",v=>{const a=[...new Set(v.list.split(/[,\n]/).map(x=>x.trim()).filter(Boolean))];if(!a.length)return;db.subs={...(db.subs||{}),[l]:a};save();render();toast("സേവ് ആയി ✅")})]}
+// general practice questions: the first option is the right one (shuffled when shown)
+const QUIZ=[
+[["ഇസ്‌ലാം കാര്യങ്ങൾ എത്ര?","5","6","4","7"],["ഒരു ദിവസം എത്ര ഫർള് നിസ്കാരം?","5","3","4","6"],["നമ്മുടെ വിശുദ്ധ ഗ്രന്ഥം?","ഖുർആൻ","തൗറാത്ത്","ഇഞ്ചീൽ","സബൂർ"],["അവസാനത്തെ പ്രവാചകൻ?","മുഹമ്മദ് നബി (സ)","ഈസാ നബി (അ)","മൂസാ നബി (അ)","ഇബ്‌റാഹീം നബി (അ)"],["ആദ്യത്തെ പ്രവാചകൻ?","ആദം നബി (അ)","നൂഹ് നബി (അ)","യൂസുഫ് നബി (അ)","മൂസാ നബി (അ)"],["നോമ്പ് ഫർളായ മാസം?","റമളാൻ","ശവ്വാൽ","മുഹർറം","റജബ്"],["ഹിജ്‌റ വർഷത്തിലെ ആദ്യ മാസം?","മുഹർറം","റമളാൻ","സഫർ","ദുൽഹിജ്ജ"],["നമ്മുടെ ഖിബ്‌ല?","കഅ്ബ","മസ്ജിദുന്നബവി","അറഫ","ഹിറാ ഗുഹ"],["ഭക്ഷണം തുടങ്ങുമ്പോൾ പറയേണ്ടത്?","ബിസ്മില്ലാഹ്","അൽഹംദുലില്ലാഹ്","സുബ്ഹാനല്ലാഹ്","അല്ലാഹു അക്ബർ"],["തുമ്മിയാൽ പറയേണ്ടത്?","അൽഹംദുലില്ലാഹ്","ബിസ്മില്ലാഹ്","മാശാ അല്ലാഹ്","ഇൻശാ അല്ലാഹ്"],["സലാം മടക്കുന്നത് എങ്ങനെ?","വഅലൈക്കുമുസ്സലാം","അൽഹംദുലില്ലാഹ്","ആമീൻ","ജസാകല്ലാഹ്"],["ഖുർആനിലെ ആദ്യ സൂറത്ത്?","അൽ ഫാതിഹ","അൽ ബഖറ","അന്നാസ്","അൽ ഇഖ്‌ലാസ്"]],
+[["ഖുർആനിൽ എത്ര സൂറത്തുകൾ?","114","110","124","104"],["ഖുർആനിൽ എത്ര ജുസ്അ്?","30","25","40","20"],["ഏറ്റവും വലിയ സൂറത്ത്?","അൽ ബഖറ","ആലു ഇംറാൻ","അന്നിസാഅ്","യാസീൻ"],["ഏറ്റവും ചെറിയ സൂറത്ത്?","അൽ കൗസർ","അൽ ഇഖ്‌ലാസ്","അന്നാസ്","അൽ അസ്ർ"],["ഈമാൻ കാര്യങ്ങൾ എത്ര?","6","5","7","4"],["സുബ്ഹിയുടെ ഫർള് എത്ര റക്അത്ത്?","2","3","4","1"],["മഗ്‌രിബിന്റെ ഫർള് എത്ര റക്അത്ത്?","3","2","4","5"],["നബി (സ) ജനിച്ച സ്ഥലം?","മക്ക","മദീന","ത്വാഇഫ്","ജറുസലേം"],["നബി (സ) ഹിജ്‌റ പോയത് എങ്ങോട്ട്?","മദീന","ത്വാഇഫ്","ശാം","യമൻ"],["വഹ്‌യുമായി വരുന്ന മലക്ക്?","ജിബ്‌രീൽ (അ)","മീകാഈൽ (അ)","ഇസ്‌റാഫീൽ (അ)","അസ്‌റാഈൽ (അ)"],["ആദ്യം ഇറങ്ങിയ വചനം തുടങ്ങുന്നത്?","ഇഖ്‌റഅ്","ഖുൽ","അൽഹംദു","അലിഫ് ലാം മീം"],["കപ്പൽ നിർമ്മിച്ച പ്രവാചകൻ?","നൂഹ് നബി (അ)","യൂനുസ് നബി (അ)","ഹൂദ് നബി (അ)","ലൂത്ത് നബി (അ)"],["നബി (സ)യുടെ മാതാവ്?","ആമിന ബീവി","ഹലീമ ബീവി","ഖദീജ ബീവി","ഫാത്വിമ ബീവി"],["ചെറിയ പെരുന്നാൾ ഏത് മാസം?","ശവ്വാൽ","റമളാൻ","ദുൽഹിജ്ജ","ശഅ്ബാൻ"]],
+[["ഒന്നാം ഖലീഫ?","അബൂബക്കർ (റ)","ഉമർ (റ)","ഉസ്‌മാൻ (റ)","അലി (റ)"],["രണ്ടാം ഖലീഫ?","ഉമർ (റ)","അബൂബക്കർ (റ)","അലി (റ)","ഉസ്‌മാൻ (റ)"],["ബദ്ർ യുദ്ധം നടന്ന ഹിജ്‌റ വർഷം?","2","1","3","5"],["തുടക്കത്തിൽ ബിസ്മി ഇല്ലാത്ത സൂറത്ത്?","അത്തൗബ","അൽ അൻഫാൽ","യാസീൻ","അന്നംല്"],["രണ്ട് തവണ ബിസ്മി ഉള്ള സൂറത്ത്?","അന്നംല്","അത്തൗബ","അൽ ബഖറ","അന്നഹ്ൽ"],["ഖുർആൻ അവതരണം എത്ര വർഷം കൊണ്ട്?","ഏകദേശം 23","10","13","40"],["ആയിരം മാസത്തേക്കാൾ ഉത്തമമായ രാവ്?","ലൈലത്തുൽ ഖദ്ർ","ബറാഅത്ത് രാവ്","മിഅ്റാജ് രാവ്","അറഫ രാവ്"],["അറഫാ ദിനം എന്ന്?","ദുൽഹിജ്ജ 9","ദുൽഹിജ്ജ 10","മുഹർറം 10","റമളാൻ 27"],["ആദ്യമായി ഇസ്‌ലാം സ്വീകരിച്ച വനിത?","ഖദീജ (റ)","ആഇശ (റ)","ഫാത്വിമ (റ)","സുമയ്യ (റ)"],["ആദ്യത്തെ മുഅദ്ദിൻ?","ബിലാൽ (റ)","അനസ് (റ)","സൽമാൻ (റ)","സൈദ് (റ)"],["ആദ്യ വഹ്‌യ് ഇറങ്ങിയത് എവിടെ?","ഹിറാ ഗുഹ","സൗർ ഗുഹ","അറഫ","മസ്ജിദുന്നബവി"],["ഇമാം ശാഫിഈ (റ) ജനിച്ച സ്ഥലം?","ഗസ്സ","മക്ക","ബഗ്ദാദ്","ഈജിപ്ത്"]]];
+const quizGroup=cls=>{const n=+level(cls);return n&&n<=3?0:n&&n<=7?1:2};
+// one question at a time in the popup
+function quiz(list,n=0,score=0){if(n>=list.length)return modal(el("b",{textContent:"🏆 സ്കോർ: "+score+" / "+list.length}),p(score>=list.length*.8?"മാശാ അല്ലാഹ്! വളരെ നന്നായി":score>=list.length/2?"നന്നായി. ഒന്നുകൂടി ശ്രമിക്കാം":"പാഠം വായിച്ച് വീണ്ടും ശ്രമിക്കൂ"),btn("അടയ്ക്കുക",close,"go"));
+ const[q,right,...wrong]=list[n],note=p(""),next=btn(n+1<list.length?"അടുത്തത് ▶":"സ്കോർ കാണുക",()=>quiz(list,n+1,score),"go");next.hidden=true;let done=false;
+ const choices=shuffle([right,...wrong.filter(Boolean)]).map(c=>btn(c,e=>{if(done)return;done=true;if(c===right){score++;note.textContent="✅ ശരി!"}else note.textContent="❌ ശരിയുത്തരം: "+right;e.currentTarget.className=c===right?"go":"";next.hidden=false}));
+ modal(p("ചോദ്യം "+(n+1)+" / "+list.length,"mut"),el("b",{textContent:q}),...choices,note,next,btn("നിർത്തുക",close))}
+function modelPage(){const cls=curCls(),mine=db.lessons.filter(r=>r.kind&&r.cls===cls),papers=mine.filter(r=>r.kind==="paper"),own=mine.filter(r=>r.kind==="quiz");
+ const add=v=>{db.lessons.unshift({id:id(),cls,...v});save();render()};
+ const pool=[...shuffle(own.map(r=>[r.q,...r.opts])),...shuffle(QUIZ[quizGroup(cls)])].slice(0,15);
+ return[clsTabs(cls),card(el("b",{textContent:"🧠 ക്വിസ് · ക്ലാസ് "+cls}),p(pool.length+" ചോദ്യങ്ങൾ"+(own.length?" (ഉസ്താദ് ചേർത്തത് "+own.length+")":""),"mut"),btn("ക്വിസ് തുടങ്ങാം",()=>quiz(shuffle(pool)),"go")),
+  h("പഴയ ചോദ്യ പേപ്പറുകൾ"),...papers.map(r=>card(el("b",{textContent:r.title}),r.img&&el("img",{src:r.img,alt:r.title,style:"cursor:pointer;max-height:160px;object-fit:cover;object-position:top",onclick:()=>modal(el("img",{src:r.img,alt:r.title,style:"width:100%"}),btn("അടയ്ക്കുക",close,"go"))}),r.url&&link("📄 പേപ്പർ തുറക്കുക",r.url),me.admin&&del("lessons",r))),!papers.length&&p("ചോദ്യ പേപ്പർ ചേർത്തിട്ടില്ല","mut"),
+  me.admin&&h("ചോദ്യ പേപ്പർ ചേർക്കുക"),me.admin&&form([["title","പേര് (ഉദാ: 2025 വാർഷികം ഫിഖ്ഹ്)"],["file","ഫോട്ടോ","file"],["url","അല്ലെങ്കിൽ PDF ലിങ്ക് (നിർബന്ധമില്ല)"]],"പേപ്പർ ചേർക്കുക",v=>{
+   if(v.url&&!/^https:\/\//i.test(v.url))return toast("ലിങ്ക് https:// വെച്ച് തുടങ്ങണം");if(!v.file){if(!v.url)return toast("ഫോട്ടോ അല്ലെങ്കിൽ ലിങ്ക് ചേർക്കുക");return add({kind:"paper",title:v.title,url:v.url})}
+   const im=new Image();im.onload=()=>{const k=Math.min(1,1100/im.width,2000/im.height),c=el("canvas",{width:im.width*k,height:im.height*k});c.getContext("2d").drawImage(im,0,0,c.width,c.height);const img=c.toDataURL("image/jpeg",.65);if(img.length>900000)return toast("ഫോട്ടോ വളരെ വലുതാണ്");add({kind:"paper",title:v.title,url:v.url,img})};im.onerror=()=>toast("ഫോട്ടോ തുറക്കാൻ പറ്റിയില്ല");im.src=URL.createObjectURL(v.file)}),
+  me.admin&&h("ക്വിസ് ചോദ്യം ചേർക്കുക"),me.admin&&form([["q","ചോദ്യം"],["a","ശരിയുത്തരം"],["b","തെറ്റായ ഉത്തരം 1"],["c","തെറ്റായ ഉത്തരം 2"],["d","തെറ്റായ ഉത്തരം 3"]],"ചോദ്യം ചേർക്കുക",v=>add({kind:"quiz",q:v.q,opts:[v.a,v.b,v.c,v.d]})),
+  me.admin&&own.map(r=>card(row(p(r.q+" → "+r.opts[0]),del("lessons",r))))]}
+// games for classes 1 to 3
+const ABC="ا:അലിഫ് ب:ബാഅ് ت:താഅ് ث:സാഅ് ج:ജീം ح:ഹാഅ് خ:ഖാഅ് د:ദാൽ ذ:ദാൽ(ذ) ر:റാഅ് ز:സായ് س:സീൻ ش:ശീൻ ص:സ്വാദ് ض:ള്വാദ് ط:ത്വാഅ് ظ:ള്വാഅ് ع:ഐൻ غ:ഗൈൻ ف:ഫാഅ് ق:ഖാഫ് ك:കാഫ് ل:ലാം م:മീം ن:നൂൻ و:വാവ് ه:ഹാ ي:യാഅ്".split(" ").map(x=>x.split(":"));
+const WORDS=[["📖","كِتَاب","പുസ്തകം"],["🖊️","قَلَم","പേന"],["🏠","بَيْت","വീട്"],["🌙","قَمَر","ചന്ദ്രൻ"],["☀️","شَمْس","സൂര്യൻ"],["💧","مَاء","വെള്ളം"],["🚪","بَاب","വാതിൽ"],["🍎","تُفَّاح","ആപ്പിൾ"],["🐟","سَمَك","മീൻ"],["🐪","جَمَل","ഒട്ടകം"],["🦁","أَسَد","സിംഹം"],["🐘","فِيل","ആന"],["🌹","وَرْدَة","പൂവ്"],["🌳","شَجَرَة","മരം"]];
+const hasGames=()=>myClasses().some(c=>["1","2","3"].includes(level(c)));
+const big=(t,size)=>el("div",{textContent:t,dir:"auto",style:"text-align:center;font-size:"+size+";line-height:1.7"});
+function say(t){try{const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("ar"));if(!v)return;const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+// pick-the-answer game: ten rounds
+function play(kind,n=0,stars=0){if(n>=10)return modal(big("🎉","3rem"),el("b",{textContent:"⭐ "+stars+" / 10"}),btn("വീണ്ടും കളിക്കാം",()=>play(kind),"go"),btn("അടയ്ക്കുക",close));
+ const pool=kind==="word"?WORDS:ABC,four=shuffle(pool).slice(0,4),ans=four[Math.floor(Math.random()*4)],label=x=>kind==="word"?x[1]:x[0],note=p("");let done=false,first=true;
+ const ask=kind==="word"?[big(ans[0],"4rem"),p(ans[2])]:[p("ഈ അക്ഷരം ഏത്?"),big(ans[1],"2rem")];
+ const choices=el("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},four.map(x=>btn(label(x),e=>{if(done)return;if(x===ans){done=true;if(first)stars++;say(label(x));e.currentTarget.className="go";note.textContent="✅ ശരി! 🌟";setTimeout(()=>{if(!pop.hidden&&note.isConnected)play(kind,n+1,stars)},900)}else{first=false;note.textContent="വീണ്ടും നോക്കൂ 🙂"}})));
+ choices.querySelectorAll("button").forEach(b=>{b.style.fontSize="2rem";b.dir="rtl"});
+ modal(p((n+1)+" / 10 · ⭐ "+stars,"mut"),...ask,choices,note,btn("നിർത്തുക",close))}
+function gamesPage(){const note=big("അക്ഷരത്തിൽ തൊടൂ","1.2rem");
+ const board=el("div",{dir:"rtl",style:"display:grid;grid-template-columns:repeat(5,1fr);gap:6px"},ABC.map(([a,n])=>{const b=btn(a,()=>{note.textContent=a+" · "+n;say(a)});b.style.fontSize="1.8rem";return b}));
+ return[card(el("b",{textContent:"🔤 അക്ഷരം കണ്ടുപിടിക്കാം"}),btn("കളിക്കാം",()=>play("abc"),"go")),card(el("b",{textContent:"🖼️ ചിത്രവും വാക്കും"}),btn("കളിക്കാം",()=>play("word"),"go")),card(el("b",{textContent:"അറബി അക്ഷരമാല"}),note,board)]}
 // contact links
 const link=(text,href)=>el("a",{textContent:text,href,target:"_blank",rel:"noopener",className:"lnk"});
 const waLink=n=>{let d=String(n||"").replace(/\D/g,"").replace(/^0+/,"");if(d.length===10)d="91"+d;return d.length>=11&&link("💬 WhatsApp","https://wa.me/"+d)};
@@ -361,7 +436,7 @@ addEventListener("online",()=>render());addEventListener("offline",()=>render())
 function render(){
  const out=()=>btn("ലോഗൗട്ട്",()=>{sel={};popped="";shown.clear();blocked="";auth.signOut()});
  const head=me&&row(el("b",{textContent:me.admin?"അഡ്മിൻ":"രക്ഷിതാവ്"}),me.admin&&me.cls&&el("select",{ariaLabel:"ക്ലാസ്",onchange:e=>{me.cls=e.target.value;sel={};subscribe()}},me.classes.map(c=>el("option",{value:c,textContent:"ക്ലാസ് "+c,selected:c===me.cls}))),out());
- const view=!me?login():me.admin&&!me.cls?[head,h("ഏത് ക്ലാസ് വേണം?"),el("div",{className:"menu"},me.classes.map(c=>btn("ക്ലാസ് "+c,()=>{me.cls=c;page="home";sel={};subscribe()},"go")))]:[head,el("div",{className:"menu"},(me.sadr?[...MENU,["approve","👥 അംഗീകാരം"]]:MENU).map(m=>{const i=m[1].indexOf(" "),b=btn("",()=>{page=m[0];render()},page===m[0]?"go":"");b.append(el("span",{textContent:m[1].slice(0,i)}),el("span",{textContent:m[1].slice(i+1)}));return b})),...V[page](),btn("📞 About us · ഞങ്ങളെ ബന്ധപ്പെടുക",about)];
+ const view=!me?login():me.admin&&!me.cls?[head,h("ഏത് ക്ലാസ് വേണം?"),el("div",{className:"menu"},me.classes.map(c=>btn("ക്ലാസ് "+c,()=>{me.cls=c;page="home";sel={};subscribe()},"go")))]:[head,el("div",{className:"menu"},(me.sadr?[...MENU,["approve","👥 അംഗീകാരം"]]:MENU).filter(m=>m[0]!=="games"||hasGames()).map(m=>{const i=m[1].indexOf(" "),b=btn("",()=>{page=m[0];render()},page===m[0]?"go":"");b.append(el("span",{textContent:m[1].slice(0,i)}),el("span",{textContent:m[1].slice(i+1)}));return b})),...V[page](),btn("📞 About us · ഞങ്ങളെ ബന്ധപ്പെടുക",about)];
  app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},!navigator.onLine&&p("📴 ഇന്റർനെറ്റ് ഇല്ല. സേവ് ചെയ്യുന്നത് നെറ്റ് വരുമ്പോൾ അയയ്ക്കും. നിസ്കാരം അന്ന് തന്നെ നെറ്റ് ഓൺ ചെയ്യണം.","warn"),view,!installed()&&btn("📲 ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക",install),me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mandoor Baqavi"})));
  if(me&&!me.admin){const g=kids().flatMap(s=>pending(s.id)).find(g=>!g.blocked);if(g&&popped!==g.sid+g.ret){popped=g.sid+g.ret;modal(p(sname(g.sid)+": ലീവ് ലെറ്റർ ഇന്ന് തന്നെ സമർപ്പിക്കണം","warn"),letterForm(g),btn("പിന്നീട്",close))}}
  nudge();if(me&&greet)modal(btn("ശരി",close,"go"))}
