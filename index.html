@@ -112,9 +112,20 @@ h2{font-size:1rem;font-weight:700}h2::after{background:linear-gradient(90deg,var
 .cd,header{border:1px solid #c9a44f55}header{border-width:0 0 1px}
 .ft,.cols .ft{color:#14120c}.ft::after{background:#14120c33}
 input[type=checkbox]{accent-color:#c9a44f;width:18px;height:18px}
+.menu button.go{color:var(--fg);background:var(--card);border-color:var(--gold)}
+.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs button{min-width:0}.tabs button span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html,body{overscroll-behavior:none}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}input,textarea,select,#pop{-webkit-user-select:text;user-select:text}.card{-webkit-user-select:text;user-select:text}
+.item{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:20px;background:var(--card)}
+.item i{width:44px;height:44px;flex:none;border-radius:15px;display:grid;place-items:center;background:var(--hero);color:var(--acc);border:1px solid #c9a44f55}.item svg{width:22px;height:22px}
+.item span{flex:1;min-width:0}.item em{font-style:normal;font-size:1.5rem;color:var(--mut)}
+header[hidden]{display:none}
+.bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;margin:0 -16px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:var(--hero);border-bottom:1px solid #c9a44f55;border-radius:0 0 22px 22px}
+.bar button{width:44px;height:44px;flex:none;padding:0;border-radius:14px;display:grid;place-items:center;background:#ffffff12;border:1px solid #c9a44f66;color:#efd58f}
+.bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bar h1{font:700 1.15rem/1.35 "Manjari",system-ui,sans-serif;color:var(--fg);min-width:0}
 </style>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 64 44"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><b>തർബിയ</b><span>Sibgathul Islam Madrassa</span><em></em></div>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v23</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v26</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -641,13 +652,36 @@ const go=id=>{page=id;render();window.scrollTo({top:0,behavior:"smooth"})};
 const groupTitle=k=>({kid:me.admin?"ക്ലാസ്":"എന്റെ കുട്ടി",study:"പഠനം",madrasa:"മദ്റസ"})[k];
 function tiles(k){const all=me.sadr?[...MENU,["approve","👥 അംഗീകാരം"]]:MENU;
  return[h(groupTitle(k)),el("div",{className:"menu"},GROUPS[k].filter(id=>id!=="games"||hasGames()).map(id=>all.find(m=>m[0]===id)).filter(Boolean).map(m=>{const b=btn("",()=>go(m[0]));b.append(el("span",{className:"ic"},icon(m[0])),el("span",{textContent:m[1].slice(m[1].indexOf(" ")+1)}));return b}))]}
-function tabbar(){const here=page==="home"?"home":page.startsWith("g:")?page.slice(2):Object.keys(GROUPS).find(k=>GROUPS[k].includes(page));
- return el("nav",{className:"tabs"},[["home","ഹോം","home"],["kid",groupTitle("kid"),"students"],["study","പഠനം","hifz"],["madrasa","മദ്റസ","madrasa"]].map(([k,t,ic])=>{const b=btn("",()=>go(k==="home"?"home":"g:"+k),here===k?"on":"");b.append(el("i",{},icon(ic)),el("span",{textContent:t}));return b}))}
+const userName=()=>{const n=((auth.currentUser||{}).email||"").split("@")[0].replace(/\.\d+$/,"").replace(/\.admin$/,"");return me&&!me.admin?n.toUpperCase():n};
+// profile: who is signed in, password, the parent's phone number, logout
+async function changePassword(v){if(v.next.length<6)return toast("പുതിയ പാസ്‌വേഡ് കുറഞ്ഞത് 6 അക്ഷരം വേണം");if(v.next!==v.again)return toast("രണ്ട് പാസ്‌വേഡും ഒരുപോലെ അല്ല");if(busy)return;busy=true;
+ try{const u=auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,v.old));await u.updatePassword(v.next);busy=false;render();toast("പാസ്‌വേഡ് മാറ്റി ✅")}
+ catch(e){busy=false;console.error(e);toast(/wrong-password|invalid-credential|invalid-login/.test(e.code)?"പഴയ പാസ്‌വേഡ് തെറ്റാണ്":"പാസ്‌വേഡ് മാറ്റാൻ പറ്റിയില്ല. ഇന്റർനെറ്റ് നോക്കുക.")}}
+function savePhone(sid,v){const n=v.phone.replace(/[\s-]/g,"");if(!/^\+?\d{10,14}$/.test(n))return toast("ഫോൺ നമ്പർ ശരിയല്ല");fs.doc("students/"+sid).update({phone:n}).then(()=>toast("നമ്പർ സേവ് ആയി ✅")).catch(failed)}
+function profile(out){const sub=page.split(":")[1];
+ if(sub==="pw")return[h("പാസ്‌വേഡ് മാറ്റുക"),form([["old","പഴയ പാസ്‌വേഡ്","password"],["next","പുതിയ പാസ്‌വേഡ്","password"],["again","പുതിയ പാസ്‌വേഡ് ഒന്നുകൂടി","password"]],"പാസ്‌വേഡ് മാറ്റുക",changePassword)];
+ if(sub==="info")return[h(me.admin?"എന്റെ വിവരങ്ങൾ":"കുട്ടിയുടെ വിവരങ്ങൾ"),...(me.admin?[card(el("b",{textContent:userName()}),p(me.sadr?"സദർ ഉസ്താദ്":"ഉസ്താദ്"),p("യൂസർ നെയിം: "+userName()),p("ക്ലാസ്: "+me.classes.join(", "),"mut"))]
+  :[p("ലോഗിൻ ഐഡി: "+userName(),"mut"),...kids().map(k=>card(el("b",{textContent:k.name}),p("ക്ലാസ് "+k.cls+" · അഡ്മിഷൻ "+k.adm,"mut"),p("സ്റ്റുഡന്റ് ഐഡി: "+k.id),form([["phone","രക്ഷിതാവിന്റെ ഫോൺ നമ്പർ","tel",null,k.phone||""]],"നമ്പർ സേവ് ചെയ്യുക",v=>savePhone(k.id,v))))])];
+ const item=(icn,title,f)=>{const b=btn("",f,"item");b.append(el("i",{},icon(icn)),el("span",{textContent:title}),el("em",{textContent:"›"}));return b};
+ return[h("പ്രൊഫൈൽ"),card(el("b",{textContent:me.admin?userName():kids().map(k=>k.name).join(", ")||userName()}),p(me.admin?(me.sadr?"സദർ ഉസ്താദ്":"ഉസ്താദ്"):"രക്ഷിതാവിന്റെ അക്കൗണ്ട്","mut")),
+  item("ustads",me.admin?"എന്റെ വിവരങ്ങൾ":"കുട്ടിയുടെ വിവരങ്ങൾ",()=>go("me:info")),item("approve","പാസ്‌വേഡ് മാറ്റുക",()=>go("me:pw")),item("notices","About us · ബന്ധപ്പെടുക",about),
+  !installed()&&item("home","ആപ്പ് ഡൗൺലോഡ്",install),item("leave","ലോഗൗട്ട്",()=>out().click())]}
+function tabbar(){const here=page.startsWith("me")?"me":page==="home"?page:page.startsWith("g:")?page.slice(2):Object.keys(GROUPS).find(k=>GROUPS[k].includes(page));
+ return el("nav",{className:"tabs"},[["home","ഹോം","home"],["kid",groupTitle("kid"),"students"],["study","പഠനം","hifz"],["madrasa","മദ്റസ","madrasa"],["me",me.admin?userName():(kids()[0]||{}).name||"ഞാൻ","ustads"]].map(([k,t,ic])=>{const b=btn("",()=>go(k==="home"||k==="me"?k:"g:"+k),here===k?"on":"");b.append(el("i",{},icon(ic)),el("span",{textContent:t}));return b}))}
+// inner pages: only the page name and a back arrow (the big header stays on home and login)
+function topBar(view){const [kind,sub]=page.split(":"),group=Object.keys(GROUPS).find(k=>GROUPS[k].includes(page));
+ let title=kind==="g"?groupTitle(sub):kind==="me"?"പ്രൊഫൈൽ":((MENU.find(m=>m[0]===page)||[0,""])[1]||(page==="approve"?"👥 അംഗീകാരം":"")).replace(/^\S+ /,"");
+ const i=view.findIndex(Boolean);if(i>=0&&view[i].tagName==="H2"){title=view[i].textContent;view.splice(i,1)}
+ const up=kind==="g"||page==="me"?"home":kind==="me"?"me":group?"g:"+group:"home";
+ const b=btn("",()=>go(up));b.ariaLabel="തിരികെ";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
+ return el("div",{className:"bar"},b,el("h1",{textContent:title}))}
 function render(){
  const out=()=>btn("ലോഗൗട്ട്",()=>{sel={};popped="";shown.clear();blocked="";auth.signOut()});
- const head=me&&row(el("b",{textContent:me.admin?"അഡ്മിൻ":"രക്ഷിതാവ്"}),me.admin&&me.cls&&el("select",{ariaLabel:"ക്ലാസ്",onchange:e=>{me.cls=e.target.value;sel={};subscribe()}},me.classes.map(c=>el("option",{value:c,textContent:"ക്ലാസ് "+c,selected:c===me.cls}))),out());
- const view=!me?login():me.admin&&!me.cls?[head,h("ഏത് ക്ലാസ് വേണം?"),el("div",{className:"menu"},me.classes.map(c=>btn("ക്ലാസ് "+c,()=>{me.cls=c;page="home";sel={};subscribe()},"go")))]:[head,...(page.startsWith("g:")?tiles(page.slice(2)):V[page]()),btn("📞 About us · ഞങ്ങളെ ബന്ധപ്പെടുക",about)];
- app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},me&&(me.admin?(me.cls?[me.cls]:[]):myClasses()).map(countdown),!navigator.onLine&&p("📴 ഇന്റർനെറ്റ് ഇല്ല. സേവ് ചെയ്യുന്നത് നെറ്റ് വരുമ്പോൾ അയയ്ക്കും. നിസ്കാരം അന്ന് തന്നെ നെറ്റ് ഓൺ ചെയ്യണം.","warn"),view,!installed()&&btn("📲 ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക",install),me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mansoor Baqavi"}),me&&me.cls!==null&&tabbar()));
+ const head=me&&row(el("b",{textContent:me.admin?userName():kids().map(k=>k.name).join(", ")||userName()}),me.admin&&me.cls&&el("select",{ariaLabel:"ക്ലാസ്",onchange:e=>{me.cls=e.target.value;sel={};subscribe()}},me.classes.map(c=>el("option",{value:c,textContent:"ക്ലാസ് "+c,selected:c===me.cls}))));
+ const inner=!!me&&!(me.admin&&!me.cls)&&page!=="home";
+ const view=!me?login():me.admin&&!me.cls?[head,h("ഏത് ക്ലാസ് വേണം?"),el("div",{className:"menu"},me.classes.map(c=>btn("ക്ലാസ് "+c,()=>{me.cls=c;page="home";sel={};subscribe()},"go")))]:[!inner&&head,...(page.startsWith("me")?profile(out):page.startsWith("g:")?tiles(page.slice(2)):V[page]()),!inner&&btn("📞 About us · ഞങ്ങളെ ബന്ധപ്പെടുക",about)];
+ const bar=inner&&topBar(view);document.querySelector("header").hidden=inner;
+ app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},bar,me&&!inner&&(me.admin?(me.cls?[me.cls]:[]):myClasses()).map(countdown),!navigator.onLine&&p("📴 ഇന്റർനെറ്റ് ഇല്ല. സേവ് ചെയ്യുന്നത് നെറ്റ് വരുമ്പോൾ അയയ്ക്കും. നിസ്കാരം അന്ന് തന്നെ നെറ്റ് ഓൺ ചെയ്യണം.","warn"),view,!inner&&!installed()&&btn("📲 ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക",install),me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mansoor Baqavi"}),me&&me.cls!==null&&tabbar()));
  if(lastPage!==page){lastPage=page;app.firstChild.classList.add("enter")}
  if(me&&!me.admin){const g=kids().flatMap(s=>pending(s.id)).find(g=>!g.blocked);if(g&&popped!==g.sid+g.ret){popped=g.sid+g.ret;modal(p(sname(g.sid)+": ലീവ് ലെറ്റർ ഇന്ന് തന്നെ സമർപ്പിക്കണം","warn"),letterForm(g),btn("പിന്നീട്",close))}}
  nudge();if(me&&greet)modal(btn("ശരി",close,"go"))}
