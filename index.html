@@ -4,10 +4,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>തർബിയ</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a4f43">
+<meta name="theme-color" content="#0c0c0e">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chilanka&family=Manjari:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Amiri:wght@700&display=swap">
 <style>
 [hidden]{display:none!important}body{margin:0}*{box-sizing:border-box}
 /* layout: header, menu grid, one panel */
@@ -70,15 +70,58 @@ button,input,select,textarea{border-radius:12px}
 .f1{z-index:2;animation:f1 .3s ease-in forwards}.f2{z-index:2;transform:rotateX(90deg);animation:f2 .3s .3s ease-out forwards}
 @keyframes f1{to{transform:rotateX(-90deg)}}@keyframes f2{to{transform:rotateX(0)}}
 @media (prefers-reduced-motion:reduce){.f1,.f2{display:none}}
+.grp{color:var(--acc);margin-top:4px}
+/* premium theme: deep emerald, ivory, antique brass */
+:root,:root[data-theme="light"]{--bg:#f4f1ea;--card:#fffdf8;--fg:#17221f;--mut:#77807b;--line:#e8e1d2;--acc:#0f4c3f;--on:#fff;--warn:#9a4a1b;--hero:#0c0c0e;--hero2:#1c1b20;--gold:#c9a44f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1412;--card:#121f1c;--fg:#ece7da;--mut:#8f9d97;--line:#22332e;--acc:#d3b173;--on:#14100a;--warn:#e8a06a;--gold:#c9a25e}}
+body{font-family:"Manjari",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{padding-top:0;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));gap:14px}
+header{margin:0 -16px;padding:22px 20px 24px;border:0;outline:0;border-radius:0 0 28px 28px;text-align:left;display:grid;grid-template-columns:52px 1fr;column-gap:14px;align-items:center;
+ background:radial-gradient(120% 140% at 90% -20%,#4a3c1c 0,transparent 55%),linear-gradient(160deg,var(--hero2),var(--hero) 70%);box-shadow:0 12px 30px #0c0c0e33}
+header svg{grid-row:1/span 4;width:52px;height:52px;margin:0;padding:10px;border-radius:16px;background:#ffffff0f;border:1px solid #c9a44f66;fill:#efd58f}
+header h1{font:700 1.55rem/1.25 "Manjari",system-ui,sans-serif;color:#fff;letter-spacing:.2px}
+header b{font-weight:600;font-size:.95rem;color:#f3ead6}header div{color:#b9a77f;font-size:.75rem;letter-spacing:.3px}
+#calbtn{top:18px;right:16px;background:#ffffff12;border:1px solid #c9a44f66;border-radius:14px;color:#efd58f;display:grid;place-items:center;font-size:0}
+#calbtn::after{content:"";width:22px;height:22px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M3 10h18'/%3E%3C/svg%3E") center/contain no-repeat}
+.card{border:1px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:0 1px 2px #0c0c0e0a,0 10px 28px #0c0c0e0d}
+button,input,select,textarea{border-radius:14px;border:1px solid var(--line);padding:11px 14px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+button{font-weight:600;transition:transform .12s,box-shadow .2s}button:active{transform:scale(.96)}
+.go{background:linear-gradient(160deg,var(--hero2),var(--hero));color:#f8efd9;border-color:#c9a44f80;box-shadow:0 6px 16px #0c0c0e30}
+h2{font-size:1rem;font-weight:700}h2::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.cd{border:1px solid #c9a44f55;border-radius:24px;padding:14px;background:linear-gradient(160deg,var(--hero2),var(--hero));box-shadow:0 14px 30px #0c0c0e33;color:#efd58f}
+.menu{gap:12px}.menu button{border-radius:22px;padding:18px 6px 14px;gap:10px;font-weight:600;background:var(--card);box-shadow:0 8px 22px #0c0c0e0f;animation:rise .4s both}
+.menu button:nth-child(2){animation-delay:.04s}.menu button:nth-child(3){animation-delay:.08s}.menu button:nth-child(4){animation-delay:.12s}.menu button:nth-child(5){animation-delay:.16s}.menu button:nth-child(n+6){animation-delay:.2s}
+.menu button span.ic{width:50px;height:50px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(160deg,var(--hero2),var(--hero));color:#efd58f;box-shadow:inset 0 0 0 1px #c9a44f55}
+.menu button span.ic svg{width:25px;height:25px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);max-width:520px;margin:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);border-radius:24px 24px 0 0;box-shadow:0 -8px 30px #0c0c0e1a}
+.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:.75rem;color:var(--mut);box-shadow:none}
+.tabs button i{width:46px;height:28px;border-radius:14px;display:grid;place-items:center;transition:background .25s}.tabs svg{width:21px;height:21px}
+.tabs button.on{color:var(--acc)}.tabs button.on i{background:var(--hero);color:#efd58f}
+.enter>:not(.tabs){animation:rise .35s ease both}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#pop>div{animation:rise .3s ease both;border-radius:28px}
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(90% 60% at 50% 35%,#2a2418,#0c0c0e 70%);color:#f3ead6;text-align:center;animation:gone .5s ease 1.6s forwards}
+#splash svg{width:104px;height:72px;fill:#efd58f;animation:rise .8s ease both}#splash b{font-size:2rem;animation:rise .8s .15s both}#splash span{color:#b9a77f;animation:rise .8s .3s both}
+#splash em{width:120px;height:2px;margin-top:18px;background:linear-gradient(90deg,transparent,#efd58f,transparent);animation:load 1.2s ease-in-out infinite}
+@keyframes load{from{transform:scaleX(.2);opacity:.4}50%{transform:scaleX(1);opacity:1}to{transform:scaleX(.2);opacity:.4}}@keyframes gone{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+/* black + gold */
+:root,:root[data-theme="light"],:root[data-theme="dark"],:root:not([data-theme="light"]){color-scheme:dark;--bg:#121114;--card:#1f1d22;--fg:#f1ead8;--mut:#a89f8c;--line:#37332b;--acc:#e0bd68;--on:#171206;--warn:#f0a56b;--hero:#0c0c0e;--hero2:#1c1b20;--gold:#c9a44f}
+.go,.tabs button.on i{background:linear-gradient(160deg,#f2dc9c,#c49a42);color:#171206;border-color:#f2dc9c80}
+.tabs button.on{color:var(--acc)}.tabs button.on i{color:#171206}
+.cd,header{border:1px solid #c9a44f55}header{border-width:0 0 1px}
+.ft,.cols .ft{color:#14120c}.ft::after{background:#14120c33}
+input[type=checkbox]{accent-color:#c9a44f;width:18px;height:18px}
 </style>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v21</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 64 44"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><b>തർബിയ</b><span>Sibgathul Islam Madrassa</span><em></em></div>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v23</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const CLS=["1A","1B","1C","2","3A","3B","4A","4B","5A","5B","6","7","8","9","10","+1","+2"],LEVELS=[...new Set(CLS.map(c=>c.replace(/[ABC]$/,"")))],level=c=>String(c).replace(/[ABC]$/,""),OLD=["1","3","4","5"],NZ=["സുബ്ഹി","ളുഹ്ർ","അസർ","മഗ്‌രിബ്","ഇശാ"];
-let off=0,me=null,page="home",sel={},popped="";
+let off=0,me=null,page="home",sel={},popped="",lastPage="";
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>{const d=new Date();d.setDate(d.getDate()+off);return iso(d)},month=()=>today().slice(0,7),id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 firebase.initializeApp({apiKey:"AIzaSyCjPVfGoaJly141qOTMwVrj8q3Q5x12inY",authDomain:"tharbiya-app.firebaseapp.com",projectId:"tharbiya-app",storageBucket:"tharbiya-app.firebasestorage.app",messagingSenderId:"948781798186",appId:"1:948781798186:web:8b5661ffd28206e4238453"});
 const auth=firebase.auth(),fs=firebase.firestore();fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
@@ -588,11 +631,24 @@ async function install(){if(installEvent){const e=installEvent;installEvent=null
 // offline: keep the app on the phone and tell the user when there is no internet
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(e=>console.warn(e));
 addEventListener("online",()=>render());addEventListener("offline",()=>render());
+// app layout: bottom tabs, each group opens its own screen of tiles
+const ICON={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",students:"M2 9l10-5 10 5-10 5zM6 12v5c3 2 9 2 12 0v-5",attendance:"M4 5h16v15H4zM8 13l3 3 5-6M8 3v4M16 3v4",namaz:"M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10zM17 3v4M15 5h4",leave:"M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5",fees:"M7 5h11M7 10h11M7 5c8 0 8 10 0 10l8 6",marks:"M4 20V10M10 20V4M16 20v-7M3 20h18",approve:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-8 14-8 14 0M16 11l2 2 4-4",
+hifz:"M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",lessons:"M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11",model:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9c1-4 8-2 5 2l-2 2v1M12 17.5v.1",exam:"M6 3h12M6 21h12M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9s8 3 8 9",games:"M7 8h10a5 5 0 0 1 4 8c-1 3-4 1-5-1H8c-1 2-4 4-5 1a5 5 0 0 1 4-8zM8 10v4M6 12h4M16 11v.1M18 13v.1",
+notices:"M4 10v4h3l9 5V5l-9 5zM19 9c2 2 2 4 0 6M7 14l1 6h3l-1-5",ustads:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-9 16-9 16 0",times:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l4 2",gallery:"M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9v.1",madrasa:"M4 21V11c0-5 8-8 8-8s8 3 8 8v10M9 21v-5a3 3 0 0 1 6 0v5M2 21h20"};
+const icon=n=>{const ns="http://www.w3.org/2000/svg",v=document.createElementNS(ns,"svg"),d=document.createElementNS(ns,"path");v.setAttribute("viewBox","0 0 24 24");for(const[k,x]of Object.entries({fill:"none",stroke:"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round"}))v.setAttribute(k,x);d.setAttribute("d",ICON[n]||ICON.home);v.append(d);return v};
+const GROUPS={kid:["students","attendance","namaz","leave","fees","marks","approve"],study:["hifz","lessons","model","exam","games"],madrasa:["notices","ustads","times","gallery"]};
+const go=id=>{page=id;render();window.scrollTo({top:0,behavior:"smooth"})};
+const groupTitle=k=>({kid:me.admin?"ക്ലാസ്":"എന്റെ കുട്ടി",study:"പഠനം",madrasa:"മദ്റസ"})[k];
+function tiles(k){const all=me.sadr?[...MENU,["approve","👥 അംഗീകാരം"]]:MENU;
+ return[h(groupTitle(k)),el("div",{className:"menu"},GROUPS[k].filter(id=>id!=="games"||hasGames()).map(id=>all.find(m=>m[0]===id)).filter(Boolean).map(m=>{const b=btn("",()=>go(m[0]));b.append(el("span",{className:"ic"},icon(m[0])),el("span",{textContent:m[1].slice(m[1].indexOf(" ")+1)}));return b}))]}
+function tabbar(){const here=page==="home"?"home":page.startsWith("g:")?page.slice(2):Object.keys(GROUPS).find(k=>GROUPS[k].includes(page));
+ return el("nav",{className:"tabs"},[["home","ഹോം","home"],["kid",groupTitle("kid"),"students"],["study","പഠനം","hifz"],["madrasa","മദ്റസ","madrasa"]].map(([k,t,ic])=>{const b=btn("",()=>go(k==="home"?"home":"g:"+k),here===k?"on":"");b.append(el("i",{},icon(ic)),el("span",{textContent:t}));return b}))}
 function render(){
  const out=()=>btn("ലോഗൗട്ട്",()=>{sel={};popped="";shown.clear();blocked="";auth.signOut()});
  const head=me&&row(el("b",{textContent:me.admin?"അഡ്മിൻ":"രക്ഷിതാവ്"}),me.admin&&me.cls&&el("select",{ariaLabel:"ക്ലാസ്",onchange:e=>{me.cls=e.target.value;sel={};subscribe()}},me.classes.map(c=>el("option",{value:c,textContent:"ക്ലാസ് "+c,selected:c===me.cls}))),out());
- const view=!me?login():me.admin&&!me.cls?[head,h("ഏത് ക്ലാസ് വേണം?"),el("div",{className:"menu"},me.classes.map(c=>btn("ക്ലാസ് "+c,()=>{me.cls=c;page="home";sel={};subscribe()},"go")))]:[head,el("div",{className:"menu"},(me.sadr?[...MENU,["approve","👥 അംഗീകാരം"]]:MENU).filter(m=>m[0]!=="games"||hasGames()).map(m=>{const i=m[1].indexOf(" "),b=btn("",()=>{page=m[0];render()},page===m[0]?"go":"");b.append(el("span",{textContent:m[1].slice(0,i)}),el("span",{textContent:m[1].slice(i+1)}));return b})),...V[page](),btn("📞 About us · ഞങ്ങളെ ബന്ധപ്പെടുക",about)];
- app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},me&&(me.admin?(me.cls?[me.cls]:[]):myClasses()).map(countdown),!navigator.onLine&&p("📴 ഇന്റർനെറ്റ് ഇല്ല. സേവ് ചെയ്യുന്നത് നെറ്റ് വരുമ്പോൾ അയയ്ക്കും. നിസ്കാരം അന്ന് തന്നെ നെറ്റ് ഓൺ ചെയ്യണം.","warn"),view,!installed()&&btn("📲 ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക",install),me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mansoor Baqavi"})));
+ const view=!me?login():me.admin&&!me.cls?[head,h("ഏത് ക്ലാസ് വേണം?"),el("div",{className:"menu"},me.classes.map(c=>btn("ക്ലാസ് "+c,()=>{me.cls=c;page="home";sel={};subscribe()},"go")))]:[head,...(page.startsWith("g:")?tiles(page.slice(2)):V[page]()),btn("📞 About us · ഞങ്ങളെ ബന്ധപ്പെടുക",about)];
+ app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},me&&(me.admin?(me.cls?[me.cls]:[]):myClasses()).map(countdown),!navigator.onLine&&p("📴 ഇന്റർനെറ്റ് ഇല്ല. സേവ് ചെയ്യുന്നത് നെറ്റ് വരുമ്പോൾ അയയ്ക്കും. നിസ്കാരം അന്ന് തന്നെ നെറ്റ് ഓൺ ചെയ്യണം.","warn"),view,!installed()&&btn("📲 ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക",install),me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mansoor Baqavi"}),me&&me.cls!==null&&tabbar()));
+ if(lastPage!==page){lastPage=page;app.firstChild.classList.add("enter")}
  if(me&&!me.admin){const g=kids().flatMap(s=>pending(s.id)).find(g=>!g.blocked);if(g&&popped!==g.sid+g.ret){popped=g.sid+g.ret;modal(p(sname(g.sid)+": ലീവ് ലെറ്റർ ഇന്ന് തന്നെ സമർപ്പിക്കണം","warn"),letterForm(g),btn("പിന്നീട്",close))}}
  nudge();if(me&&greet)modal(btn("ശരി",close,"go"))}
 auth.onAuthStateChanged(u=>{if(!busy)start(u)});
