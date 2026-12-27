@@ -71,7 +71,7 @@ button,input,select,textarea{border-radius:12px}
 @keyframes f1{to{transform:rotateX(-90deg)}}@keyframes f2{to{transform:rotateX(0)}}
 @media (prefers-reduced-motion:reduce){.f1,.f2{display:none}}
 </style>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v18</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v20</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -196,7 +196,7 @@ lessons:()=>listing("lessons",[["text","പാഠഭാഗം / ടൈംടേ�
 ustads:()=>listing("ustads",[["name","ഉസ്താദിന്റെ പേര്"],["phone","ഫോൺ","tel"]],r=>r.name+" · ക്ലാസ് "+r.cls+" · "+r.phone,r=>waLink(r.phone)),
 times:()=>[timesCard(),card(p(hijri()),p("സമയം തനിയെ കണക്കാക്കുന്നതാണ്. മഹല്ല് കലണ്ടറുമായി ഒത്തുനോക്കുക. ഹിജ്‌റ തീയതി ഒരു ദിവസം മാറാം.","mut")),me.sadr&&h("ഹിജ്‌റ തീയതി തിരുത്ത് (മാസപ്പിറവി)"),me.sadr&&form([["hadj","ദിവസം","select",["-2","-1","0","1","2"],String(db.hadj||0)]],"സേവ്",v=>{db.hadj=+v.hadj;save();render()}),me.sadr&&h("മഹല്ല് സമയവുമായി വ്യത്യാസം (മിനിറ്റ്)"),me.sadr&&form(NZ.map((n,i)=>["a"+i,n,"number",null,(db.adj||[])[i]||0]),"സേവ്",v=>{db.adj=NZ.map((n,i)=>+v["a"+i]||0);save();render()})],
 model:()=>modelPage(),games:()=>gamesPage(),exam:()=>examPage(),
-gallery:()=>[me.admin&&form([["cap","അടിക്കുറിപ്പ്"],["file","ഫോട്ടോ","file"]],"ചേർക്കുക",v=>{if(!v.file)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1000/im.width),c=el("canvas",{width:im.width*k,height:im.height*k});c.getContext("2d").drawImage(im,0,0,c.width,c.height);db.gallery.unshift({id:id(),cap:v.cap,img:c.toDataURL("image/jpeg",.7)});save();render()};im.src=URL.createObjectURL(v.file)}),...db.gallery.map(g=>card(el("img",{src:g.img,alt:g.cap,style:"cursor:pointer",onclick:()=>modal(el("img",{src:g.img,alt:g.cap,style:"width:100%;max-height:70vh;object-fit:contain"}),p(g.cap),btn("അടയ്ക്കുക",close,"go"))}),row(p(g.cap),me.admin&&del("gallery",g))))]
+gallery:()=>[me.admin&&form([["cap","അടിക്കുറിപ്പ്"],["file","ഫോട്ടോ","file"]],"ചേർക്കുക",v=>{if(!v.file)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1000/im.width),c=el("canvas",{width:im.width*k,height:im.height*k});c.getContext("2d").drawImage(im,0,0,c.width,c.height);db.gallery.unshift({id:id(),cls:me.cls,cap:v.cap,img:c.toDataURL("image/jpeg",.7)});save();render()};im.src=URL.createObjectURL(v.file)}),...db.gallery.filter(seen).map(g=>card(el("img",{src:g.img,alt:g.cap,style:"cursor:pointer",onclick:()=>modal(el("img",{src:g.img,alt:g.cap,style:"width:100%;max-height:70vh;object-fit:contain"}),p(g.cap),btn("അടയ്ക്കുക",close,"go"))}),row(p(g.cap),me.admin&&del("gallery",g))))]
 ,approve:()=>{const box=el("div",{style:"display:flex;flex-direction:column;gap:10px"},p("ലോഡ് ചെയ്യുന്നു…","mut"));
  const draw=()=>fs.collection("admins").get().then(q=>box.replaceChildren(...q.docs.filter(d=>d.id!==me.uid).map(d=>{const v=d.data();return card(el("b",{textContent:v.user}),p("ക്ലാസ്: "+v.classes.join(", "),"mut"),row(p(v.approved?"അംഗീകരിച്ചു":"കാത്തിരിക്കുന്നു","warn"),btn("ക്ലാസ് മാറ്റുക",()=>editClasses(d.ref,v,draw)),btn(v.approved?"തടയുക":"അംഗീകരിക്കുക",()=>d.ref.update({approved:!v.approved}).then(draw).catch(failed),v.approved?"":"go")))}))).catch(failed);
  draw();return[backupCard(),h("ഉസ്താദുമാർ"),box]}
@@ -229,27 +229,39 @@ const HM=["മുഹറം","സഫർ","റബീഉൽ അവ്വൽ","റ�
 function hparts(){const d=new Date(today()+"T12:00");d.setDate(d.getDate()+(db.hadj||0));try{const o={};new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(d).forEach(x=>o[x.type]=parseInt(x.value,10));return o.day&&o.month?o:null}catch(e){return null}}
 const grade=v=>v>=90?"A+":v>=80?"A":v>=70?"B+":v>=60?"B":v>=50?"C+":v>=40?"C":v>=30?"D+":"D";
 function report(st,exam){const rows=db.marks.filter(m=>m.sid===st.id&&m.exam===exam).reverse(),got=rows.reduce((a,m)=>a+ +m.mark,0),max=rows.reduce((a,m)=>a+ +m.max,0),pc=max?Math.round(got*1000/max)/10:0;
- const tr=(cells,tag)=>el("tr",{},cells.map(c=>el(tag||"td",{textContent:c})));
- const box=el("div",{className:"report"},el("div",{className:"rhead"},el("b",{textContent:MADRASA}),el("div",{textContent:"Reg. No: "+REGNO+(db.mplace?" · "+db.mplace:"")}),el("div",{textContent:"പ്രോഗ്രസ് റിപ്പോർട്ട്"}),el("span",{textContent:exam})),
-  el("div",{className:"rinfo"},el("b",{textContent:st.name}),el("div",{textContent:"ക്ലാസ് "+((rows[0]||{}).cls||st.cls)+" · അഡ്മിഷൻ നമ്പർ "+st.adm})),
-  el("table",{},tr(["വിഷയം","മാർക്ക്","ആകെ","ഗ്രേഡ്"],"th"),rows.map(m=>tr([m.sub,m.mark,m.max,+m.max?grade(m.mark*100/m.max):"-"]))),
-  el("div",{className:"rsum"},[["ആകെ",got+"/"+max],["ശതമാനം",pc+"%"],["ഗ്രേഡ്",max?grade(pc):"-"]].map(([k,v])=>el("div",{},el("small",{textContent:k}),el("b",{textContent:v})))),
-  el("div",{className:"rmsg",textContent:pc>=80?"മാശാ അല്ലാഹ്! വളരെ മികച്ച വിജയം 🌟":pc>=50?"നല്ല ശ്രമം. ഇനിയും ഉയരാം 👍":"കൂടുതൽ ശ്രദ്ധിക്കാം. ഇൻ ഷാ അല്ലാഹ് അടുത്ത തവണ മെച്ചപ്പെടും 🤲"}),
-  el("div",{className:"rsign"},el("span",{textContent:"ഉസ്താദ്"}),el("span",{textContent:"സദർ ഉസ്താദ്"}),el("span",{textContent:"രക്ഷിതാവ്"})));
- const data={exam,st,rows,got,max,pc};
- const wrap=el("div",{},box,row(btn("🖼️ ഫോട്ടോ ഡൗൺലോഡ്",()=>download(data,"png"),"go"),btn("📄 PDF ഡൗൺലോഡ്",()=>download(data,"pdf"),"go")));wrap.style.cssText="display:flex;flex-direction:column;gap:6px";return wrap}
-function drawReport({exam,st,rows,got,max,pc}){const W=800,H=700+rows.length*52,c=el("canvas",{width:W,height:H}),g=c.getContext("2d"),F="Manjari,sans-serif";
- const text=(t,x,y,size,color,o={})=>{g.font=(o.bold===false?"":"700 ")+size+"px "+F;g.fillStyle=color||"#14322a";g.textAlign=o.align||"center";g.fillText(String(t),x,y,o.max||W-80)};
- const rect=(x,y,w,h,fill,line)=>{if(fill){g.fillStyle=fill;g.fillRect(x,y,w,h)}if(line){g.strokeStyle=line;g.lineWidth=2;g.strokeRect(x,y,w,h)}};
- rect(0,0,W,H,"#fffdf6");rect(12,12,W-24,H-24,null,"#c9982f");rect(20,20,W-40,H-40,null,"#c9982f");rect(21,21,W-42,190,"#0a4f43");
- text(MADRASA,W/2,82,44,"#fff");text("Reg. No: "+REGNO+(db.mplace?" · "+db.mplace:""),W/2,118,24,"#fff");text("പ്രോഗ്രസ് റിപ്പോർട്ട്",W/2,156,26,"#fff");text(exam,W/2,192,26,"#f3dc9d");
- text(st.name,W/2,262,34);text("ക്ലാസ് "+((rows[0]||{}).cls||st.cls)+" · അഡ്മിഷൻ നമ്പർ "+st.adm,W/2,298,22);
- const X=[50,390,520,640,750];let y=330;
- [["വിഷയം","മാർക്ക്","ആകെ","ഗ്രേഡ്"],...rows.map(m=>[m.sub,m.mark,m.max,+m.max?grade(m.mark*100/m.max):"-"])].forEach((r,i)=>{rect(X[0],y,700,52,i?null:"#f6ebc9");
-  r.forEach((v,j)=>{rect(X[j],y,X[j+1]-X[j],52,null,"#d9c99a");text(v,j?(X[j]+X[j+1])/2:X[0]+14,y+35,23,null,{align:j?"center":"left",max:X[j+1]-X[j]-20,bold:!i})});y+=52});
- y+=30;[["ആകെ",got+"/"+max],["ശതമാനം",pc+"%"],["ഗ്രേഡ്",max?grade(pc):"-"]].forEach(([k,v],i)=>{const x=50+i*238;rect(x,y,224,90,null,"#c9982f");text(k,x+112,y+32,20);text(v,x+112,y+72,34,"#0a4f43")});
- text(pc>=80?"മാശാ അല്ലാഹ്! വളരെ മികച്ച വിജയം":pc>=50?"നല്ല ശ്രമം. ഇനിയും ഉയരാം":"കൂടുതൽ ശ്രദ്ധിക്കാം. ഇൻ ഷാ അല്ലാഹ് അടുത്ത തവണ മെച്ചപ്പെടും",W/2,y+140,26);
- ["ഉസ്താദ്","സദർ ഉസ്താദ്","രക്ഷിതാവ്"].forEach((t,i)=>{const x=150+i*250;rect(x-80,H-85,160,2,"#14322a");text(t,x,H-55,20)});
+ const data={exam,st,rows,got,max,pc},pic=el("div",{className:"report",style:"padding:0;border:0;background:none"});
+ // the screen shows the same picture that is downloaded
+ const paint=()=>{const c=drawReport(data);c.style.cssText="width:100%;height:auto;display:block;border-radius:14px";c.setAttribute("role","img");c.setAttribute("aria-label",st.name+" "+exam+" "+got+"/"+max+", "+rows.map(m=>m.sub+" "+m.mark).join(", "));pic.replaceChildren(c)};
+ paint();if(document.fonts)document.fonts.load("700 30px Manjari","അ").then(paint,()=>{});
+ const wrap=el("div",{},pic,row(btn("🖼️ ഫോട്ടോ ഡൗൺലോഡ്",()=>download(data,"png"),"go"),btn("📄 PDF ഡൗൺലോഡ്",()=>download(data,"pdf"),"go")));wrap.style.cssText="display:flex;flex-direction:column;gap:6px";return wrap}
+function drawReport({exam,st,rows,got,max,pc}){const W=800,H=900+rows.length*74,c=el("canvas",{width:W,height:H}),g=c.getContext("2d"),F="Manjari,sans-serif";
+ const text=(t,x,y,size,color,o={})=>{g.font=(o.bold===false?"":"700 ")+size+"px "+F;g.fillStyle=color;g.textAlign=o.align||"center";g.fillText(String(t),x,y,o.max||W-130)};
+ const box=(x,y,w,h,r,fill,line)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(line){g.strokeStyle=line;g.lineWidth=2;g.stroke()}};
+ const star=(x,y,r,fill,n=8,inner=.55)=>{g.beginPath();for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,q=i%2?r*inner:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath();g.fillStyle=fill;g.fill()};
+ const shine=(x0,y0,x1,y1,cols)=>{const q=g.createLinearGradient(x0,y0,x1,y1);cols.forEach((v,i)=>q.addColorStop(i/(cols.length-1),v));return q};
+ const gold=["#8a6418","#f7e08a","#c9982f","#fff3b8","#a57a22"];
+ const M=!max?null:pc>=80?["സ്വർണ്ണ മെഡൽ",gold,"#6b4a08"]:pc>=60?["വെള്ളി മെഡൽ",["#6d747c","#f4f6f8","#a9b0b8","#ffffff","#7d848c"],"#3c434b"]:pc>=40?["വെങ്കല മെഡൽ",["#6e3d17","#eab184","#a9652f","#f6cba5","#80481d"],"#4a270c"]:["പ്രോത്സാഹനം",["#0f6b56","#8fd8c3","#1d8a70","#b9ebdc","#0f6b56"],"#063a2e"];
+ g.fillStyle=shine(0,0,W,H,["#062a2b","#0b4a3f","#06222c"]);g.fillRect(0,0,W,H);
+ const glow=g.createRadialGradient(W/2,470,20,W/2,470,430);glow.addColorStop(0,"#ffe9a333");glow.addColorStop(1,"#ffe9a300");g.fillStyle=glow;g.fillRect(0,0,W,H);
+ g.save();g.translate(W/2,470);g.fillStyle="#ffe9a30d";for(let i=0;i<24;i++){g.rotate(Math.PI/12);g.beginPath();g.moveTo(0,0);g.lineTo(-28,-430);g.lineTo(28,-430);g.fill()}g.restore();
+ for(let i=0;i<60;i++){const x=40+(i*293)%720,y=40+(i*457)%(H-80);star(x,y,2+i%4,"#f7e08a55",4,.3)}
+ const frame=shine(0,0,W,H,gold);g.strokeStyle=frame;g.lineWidth=10;g.strokeRect(14,14,W-28,H-28);g.lineWidth=2;g.strokeRect(30,30,W-60,H-60);
+ for(const x of[30,W-30])for(const y of[30,H-30]){star(x,y,26,frame);star(x,y,10,"#062a2b")}
+ text(MADRASA,W/2,92,40,shine(150,0,650,0,gold));text("Reg. No: "+REGNO+(db.mplace?" · "+db.mplace:""),W/2,126,21,"#bfe3d8");
+ text("🏆 പരീക്ഷാ ഫലം 🏆",W/2,184,38,"#fff");text(exam,W/2,222,24,"#f3dc9d");
+ // medal with ribbons
+ const cx=W/2,cy=420,mc=M?M[1]:gold;
+ for(const d of[-1,1]){g.fillStyle=d<0?"#b3263a":"#1f5fae";g.beginPath();g.moveTo(cx+d*96,252);g.lineTo(cx+d*36,252);g.lineTo(cx-d*26,360);g.lineTo(cx+d*34,360);g.closePath();g.fill()}
+ star(cx,cy,128,shine(cx-128,cy-128,cx+128,cy+128,mc),28,.9);
+ g.beginPath();g.arc(cx,cy,100,0,7);g.fillStyle=shine(cx+90,cy-90,cx-90,cy+90,mc);g.fill();g.lineWidth=4;g.strokeStyle=M?M[2]:"#6b4a08";g.stroke();g.beginPath();g.arc(cx,cy,86,0,7);g.lineWidth=2;g.stroke();
+ star(cx,cy-52,18,M?M[2]:"#6b4a08",5,.45);text(max?grade(pc):"-",cx,cy+26,76,M?M[2]:"#6b4a08",{max:150});text(pc+"%",cx,cy+66,28,M?M[2]:"#6b4a08",{max:130});
+ if(M){box(cx-150,560,300,50,25,shine(cx-150,0,cx+150,0,mc));text(M[0],cx,594,26,M[2],{max:270})}
+ text(st.name,W/2,672,46,"#fff");text("ക്ലാസ് "+((rows[0]||{}).cls||st.cls)+" · അഡ്മിഷൻ നമ്പർ "+st.adm,W/2,708,22,"#bfe3d8");
+ let y=736;for(const m of rows){const v=+m.max?m.mark*100/m.max:0;box(62,y,676,62,14,"#fffaf0","#c9982f");
+  star(96,y+31,15,v>=80?"#c9982f":v>=40?"#1d8a70":"#c2452f");text(m.sub,126,y+40,25,"#14322a",{align:"left",max:370});text(m.mark+" / "+m.max,628,y+40,26,"#14322a",{align:"right",max:110});
+  box(646,y+11,76,40,12,"#0b4a3f");text(+m.max?grade(v):"-",684,y+40,24,"#f7e08a");y+=74}
+ box(62,y+8,676,64,32,shine(62,0,738,0,gold));text("ആകെ മാർക്ക്  "+got+" / "+max,W/2,y+50,30,"#3d2b04");
+ text(pc>=80?"മാശാ അല്ലാഹ്! അഭിനന്ദനങ്ങൾ 🌟":pc>=50?"നല്ല ശ്രമം. ഇനിയും ഉയരാം":"ഇൻ ഷാ അല്ലാഹ്, അടുത്ത തവണ മെച്ചപ്പെടും",W/2,y+114,27,"#fff");
  return c}
 // a one-page A4 PDF holding the report as a JPEG
 function makePdf(c){const jpg=Uint8Array.from(atob(c.toDataURL("image/jpeg",.92).split(",")[1]),x=>x.charCodeAt(0)),k=Math.min(555/c.width,802/c.height),w=(c.width*k).toFixed(2),h=(c.height*k).toFixed(2),enc=new TextEncoder();
@@ -300,7 +312,7 @@ async function backup(kind){if(!navigator.onLine)return toast("ബാക്ക�
   else saveFile("Tharbiya backup "+today()+".json",JSON.stringify({madrasa:MADRASA,reg:REGNO,date:today(),data:all}),"application/json");
   toast("ഫയൽ Downloads-ൽ സേവ് ആയി ✅")}
  catch(e){busy=false;console.error(e);toast("ബാക്കപ്പ് എടുക്കാൻ പറ്റിയില്ല ("+(e.code||e.message)+")")}}
-const backupCard=()=>card(el("b",{textContent:"💾 ബാക്കപ്പ്"}),p("ആഴ്ചയിൽ ഒരിക്കൽ എടുക്കുക. ഫയലിൽ കുട്ടികളുടെ വിവരങ്ങൾ ഉള്ളതിനാൽ ആർക്കും അയക്കരുത്.","mut"),btn("മുഴുവൻ ബാക്കപ്പ്",()=>backup("json"),"go"),btn("കുട്ടികളുടെ ലിസ്റ്റ് (Excel)",()=>backup("csv")));
+const backupCard=()=>card(el("b",{textContent:"💾 ബാക്കപ്പ്"}),p("ആഴ്ചയിൽ ഒരിക്കൽ എടുക്കുക. ഫയലിൽ കുട്ടികളുടെ വിവരങ്ങൾ ഉള്ളതിനാൽ ആർക്കും അയക്കരുത്.","mut"),btn("📤 Gmail / Drive-ലേക്ക് അയക്കുക",shareBackup,"go"),btn("മുഴുവൻ ബാക്കപ്പ്",()=>backup("json")),btn("കുട്ടികളുടെ ലിസ്റ്റ് (Excel)",()=>backup("csv")));
 // ---- subjects, exams, model questions, games ----
 const myClasses=()=>me.admin?[me.cls]:[...new Set(kids().map(s=>s.cls))];
 const clsTabs=cur=>{const list=myClasses();return list.length>1&&row(...list.map(c=>btn("ക്ലാസ് "+c,()=>{sel.cls=c;render()},c===cur?"go":"")))};
@@ -417,6 +429,22 @@ function play(kind,n=0,stars=0){if(n>=10)return modal(big("🎉","3rem"),el("b",
 function gamesPage(){const note=big("അക്ഷരത്തിൽ തൊടൂ","1.2rem");
  const board=el("div",{dir:"rtl",style:"display:grid;grid-template-columns:repeat(5,1fr);gap:6px"},ABC.map(([a,n])=>{const b=btn(a,()=>{note.textContent=a+"  "+n;say(n)});b.style.fontSize="1.8rem";return b}));
  return[card(el("b",{textContent:"🔤 അക്ഷരം കണ്ടുപിടിക്കാം"}),btn("കളിക്കാം",()=>play("abc"),"go")),card(el("b",{textContent:"🖼️ ചിത്രവും വാക്കും"}),btn("കളിക്കാം",()=>play("word"),"go")),card(el("b",{textContent:"അറബി അക്ഷരമാല"}),note,board)]}
+// new notices: popup on opening the app, once per notice on this phone
+const readKey=()=>"tharbiya-read-"+me.uid;
+let readIds=null;
+function noticePop(){if(!me||me.admin||greet||!pop.hidden||document.hidden)return;
+ if(!readIds){try{readIds=new Set(JSON.parse(localStorage.getItem(readKey())||"[]"))}catch(e){readIds=new Set()}}
+ const fresh=db.notices.filter(n=>seen(n)&&!readIds.has(n.id));if(!fresh.length)return;
+ const done=()=>{fresh.forEach(n=>readIds.add(n.id));try{localStorage.setItem(readKey(),JSON.stringify([...readIds].slice(-200)))}catch(e){}close()};
+ modal(el("b",{textContent:"📢 പുതിയ അറിയിപ്പ് ("+fresh.length+")"}),...fresh.slice(0,3).map(n=>card(...noticeText(n))),row(btn("നിരസിക്കുക",done),btn("കാണുക",()=>{done();page="notices";render()},"go")))}
+const noticeText=n=>Object.keys(n).filter(k=>!["id","cls","date","kind"].includes(k)&&typeof n[k]==="string"&&n[k]).map(k=>p(n[k]));
+setInterval(noticePop,1500);
+// send the backup to the Sadr's own Gmail / Drive with the phone's share sheet
+async function shareBackup(){if(!navigator.onLine)return toast("ബാക്കപ്പിന് ഇന്റർനെറ്റ് വേണം");if(!navigator.canShare)return toast("ഈ ഫോണിൽ ഷെയർ പറ്റില്ല. ബാക്കപ്പ് ഡൗൺലോഡ് ചെയ്യുക.");if(busy)return;busy=true;modal(p("ബാക്കപ്പ് എടുക്കുന്നു…"));
+ try{const all=await readAll();busy=false;const file=new File([JSON.stringify({madrasa:MADRASA,reg:REGNO,date:today(),data:all})],"Tharbiya backup "+today()+".txt",{type:"text/plain"});
+  if(!navigator.canShare({files:[file]})){close();return toast("ഈ ഫോണിൽ ഷെയർ പറ്റില്ല. ബാക്കപ്പ് ഡൗൺലോഡ് ചെയ്യുക.")}
+  modal(p("ബാക്കപ്പ് തയ്യാർ. Gmail അല്ലെങ്കിൽ Drive തിരഞ്ഞെടുത്ത് നിങ്ങളുടെ സ്വന്തം അക്കൗണ്ടിലേക്ക് മാത്രം അയക്കുക."),row(btn("വേണ്ട",close),btn("📤 അയക്കുക",()=>{close();navigator.share({files:[file],title:file.name}).catch(()=>{})},"go")))}
+ catch(e){busy=false;close();console.error(e);toast("ബാക്കപ്പ് എടുക്കാൻ പറ്റിയില്ല")}}
 // contact links
 const link=(text,href)=>el("a",{textContent:text,href,target:"_blank",rel:"noopener",className:"lnk"});
 const waLink=n=>{let d=String(n||"").replace(/\D/g,"").replace(/^0+/,"");if(d.length===10)d="91"+d;return d.length>=11&&link("💬 WhatsApp","https://wa.me/"+d)};
@@ -470,12 +498,19 @@ function login(){const mode=sel.mode2||"login",go=m=>()=>{sel={mode2:m};render()
   run(async()=>(await signIn(isId?clean(v.user):v.user+".admin",v.pass)).user,"ഐഡിയോ പാസ്‌വേഡോ തെറ്റാണ്")}),
  p("ഒന്നിൽ കൂടുതൽ കുട്ടികൾ ഉണ്ടെങ്കിൽ ആദ്യം കൊടുത്ത ഐഡി വെച്ച് ലോഗിൻ ചെയ്യുക.","mut"),
  btn("രക്ഷിതാവ് സൈൻ അപ്പ്",go("parent")),btn("അഡ്മിൻ സൈൻ അപ്പ്",go("admin"))]}
+async function dayReport(day,shift){modal(p("എടുക്കുന്നു…"));
+ const back=row(btn("◀ കലണ്ടർ",()=>calendar(shift)),btn("അടയ്ക്കുക",close,"go"));
+ try{const list=scope(),read=async(c,id)=>{const d=await fs.doc("students/"+id+"/"+c+"/"+day).get();return d.exists?d.data():null};
+  const rows=await Promise.all(list.map(async st=>{const[n,a]=await Promise.all([read("namaz",st.id),read("att",st.id)]),done=(n&&n.a)||[];
+   return card(el("b",{textContent:st.adm+" · "+st.name}),p(a?(a.v==="P"?"✅ ഹാജർ":"❌ അവധി"):"ഹാജർ രേഖപ്പെടുത്തിയില്ല","mut"),p(NZ.map((z,i)=>(done[i]?"✅ ":"⬜ ")+z).join("  ")),p("നിസ്കാരം "+done.filter(Boolean).length+" / 5"))}));
+  modal(el("b",{textContent:"📋 ക്ലാസ് "+me.cls+" · "+day.split("-").reverse().join("-")}),...(rows.length?rows:[p("കുട്ടികൾ ഇല്ല","mut")]),back)}
+ catch(e){console.error(e);modal(p("റിപ്പോർട്ട് എടുക്കാൻ പറ്റിയില്ല. ഇന്റർനെറ്റ് നോക്കുക.","warn"),back)}}
 function calendar(shift){const t=new Date(today()+"T12:00"),first=new Date(t.getFullYear(),t.getMonth()+shift,1,12),y=first.getFullYear(),m=first.getMonth();
  const hd=d=>{const x=new Date(d);x.setDate(x.getDate()+(db.hadj||0));try{const o={};new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric"}).formatToParts(x).forEach(q=>o[q.type]=parseInt(q.value,10));return o}catch(e){return{}}};
  const cells=["ഞാ","തി","ചൊ","ബു","വ്യാ","വെ","ശ"].map(n=>el("b",{textContent:n}));for(let i=0;i<first.getDay();i++)cells.push(el("span"));
  const months=new Set();for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const x=new Date(y,m,d,12),h=hd(x);if(h.month)months.add(HM[h.month-1]);
-  cells.push(el("span",{className:iso(x)===today()?"today":""},el("b",{textContent:d}),el("small",{textContent:h.day||""})))}
- modal(row(btn("◀",()=>calendar(shift-1)),el("b",{textContent:["ജനുവരി","ഫെബ്രുവരി","മാർച്ച്","ഏപ്രിൽ","മേയ്","ജൂൺ","ജൂലൈ","ഓഗസ്റ്റ്","സെപ്റ്റംബർ","ഒക്ടോബർ","നവംബർ","ഡിസംബർ"][m]+" "+y}),btn("▶",()=>calendar(shift+1))),p([...months].join(" – "),"mut"),el("div",{className:"cal"},cells),btn("അടയ്ക്കുക",close,"go"))}
+  const day=iso(x),open=me&&me.admin&&me.cls&&day<=today();cells.push(el("span",{className:day===today()?"today":"",style:open?"cursor:pointer;text-decoration:underline":"",onclick:open?()=>dayReport(day,shift):null},el("b",{textContent:d}),el("small",{textContent:h.day||""})))}
+ modal(row(btn("◀",()=>calendar(shift-1)),el("b",{textContent:["ജനുവരി","ഫെബ്രുവരി","മാർച്ച്","ഏപ്രിൽ","മേയ്","ജൂൺ","ജൂലൈ","ഓഗസ്റ്റ്","സെപ്റ്റംബർ","ഒക്ടോബർ","നവംബർ","ഡിസംബർ"][m]+" "+y}),btn("▶",()=>calendar(shift+1))),p([...months].join(" – "),"mut"),me&&me.admin&&me.cls&&p("കുട്ടികളുടെ റിപ്പോർട്ട് കാണാൻ തീയതിയിൽ തൊടുക","mut"),el("div",{className:"cal"},cells),btn("അടയ്ക്കുക",close,"go"))}
 // "download the app": install the site on the phone (no store, no APK file)
 let installEvent=null;
 const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
