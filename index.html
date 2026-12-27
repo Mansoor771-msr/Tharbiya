@@ -123,9 +123,14 @@ header[hidden]{display:none}
 .bar button{width:44px;height:44px;flex:none;padding:0;border-radius:14px;display:grid;place-items:center;background:#ffffff12;border:1px solid #c9a44f66;color:#efd58f}
 .bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .bar h1{font:700 1.15rem/1.35 "Manjari",system-ui,sans-serif;color:var(--fg);min-width:0}
+.idc{border-color:var(--gold);display:flex;flex-direction:column;gap:4px;padding:18px 20px}
+.idc small{color:var(--acc);font-size:.85rem}.idc strong{font-size:1.6rem;line-height:1.35;overflow-wrap:anywhere;margin-bottom:4px}
+.pill{align-self:center;width:88%;padding:13px;border-radius:999px;background:var(--card);border-color:#c9a44f80}
+.link{align-self:center;background:none;border:0;box-shadow:none;color:var(--acc);text-decoration:underline;text-underline-offset:4px;padding:12px 20px;margin-top:6px}
+.old label{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mut)}.old input{width:100%;min-width:0;box-sizing:border-box}
 </style>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 64 44"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><b>തർബിയ</b><span>Sibgathul Islam Madrassa</span><em></em></div>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v26</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v28</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -232,7 +237,8 @@ home(){const k=me.admin?[]:kids();return[card(p("📅 "+today()),p(hijri(),"mut"
 students(){if(!me.admin)return[addChild(),...kids().map(s=>card(el("b",{textContent:s.name}),p("അഡ്മിഷൻ: "+s.adm+" · ക്ലാസ് "+s.cls),p("രക്ഷിതാവ്: "+s.parent+" · "+s.phone)))];
  const e=stu(sel.edit)||{};return[me.sadr&&btn("🎓 അടുത്ത ക്ലാസിലേക്ക് മാറ്റുക",()=>{sel.promo=!sel.promo;render()},"go"),me.sadr&&sel.promo&&promotion(),me.sadr&&splitBox(),h(e.id?"തിരുത്തുക":"പുതിയ അഡ്മിഷൻ"),form([["adm","അഡ്മിഷൻ നമ്പർ","text",null,e.adm],["name","കുട്ടിയുടെ പേര്","text",null,e.name],["cls","ക്ലാസ്","select",me.sadr?CLS:[me.cls],me.cls],["parent","രക്ഷിതാവ്","text",null,e.parent],["phone","രക്ഷിതാവിന്റെ ഫോൺ (നിർബന്ധമില്ല)","tel",null,e.phone]],"സേവ്",v=>{if(e.id)Object.assign(e,v);else{const code=newCode();db.students.push({id:code,code,...v});toast("സ്റ്റുഡന്റ് ഐഡി: "+code+". ഇത് രക്ഷിതാവിന് മാത്രം കൊടുക്കുക.")}sel.edit=null;save();render()}),...scope().map(s=>card(p("ഐഡി: "+s.code+(linked(s.id)?" · അക്കൗണ്ട് ഉണ്ട്":""),"warn"),linked(s.id)&&btn("പാസ്‌വേഡ് റീസെറ്റ്",()=>{fs.doc("claims/"+s.id).delete().catch(failed);toast("അക്കൗണ്ടിൽ നിന്ന് ഒഴിവാക്കി. ഐഡി വെച്ച് രക്ഷിതാവിന് വീണ്ടും സൈൻ അപ്പ് ചെയ്യാം.")}),row(p(s.adm+" · "+s.name+" · "+s.cls),row(btn("തിരുത്തുക",()=>{sel.edit=s.id;render();scrollTo(0,0)}),del("students",s)))))]},
 attendance(){if(!me.admin)return kids().map(s=>card(el("b",{textContent:s.name}),...Object.keys(db.att).sort().reverse().filter(d=>db.att[d][s.id]).map(d=>p(d+" "+(db.att[d][s.id]==="P"?"✅ ഹാജർ":"❌ അവധി")))));
- const d=today();return[p(d,"mut"),...scope().map(s=>{const v=(db.att[d]||{})[s.id];const set=x=>()=>{(db.att[d]=db.att[d]||{})[s.id]=x;save();render()};return card(row(p(s.name),row(btn("ഹാജർ",set("P"),v==="P"?"go":""),btn("അവധി",set("A"),v==="A"?"go":""))))})]},
+ if(sel.old)return oldAttendance();
+ const d=today();return[btn("📒 പഴയ ഹാജർ ചേർക്കുക",()=>{sel.old=true;render()}),p(d,"mut"),...scope().map(s=>{const v=(db.att[d]||{})[s.id];const set=x=>()=>{(db.att[d]=db.att[d]||{})[s.id]=x;save();render()};return card(row(p(s.name),row(btn("ഹാജർ",set("P"),v==="P"?"go":""),btn("അവധി",set("A"),v==="A"?"go":""))))})]},
 namaz(){const d=today();return scope().map(s=>{const v=(db.namaz[d]||{})[s.id]||[0,0,0,0,0];return card(el("b",{textContent:s.name+" · "+d}),row(NZ.map((n,i)=>el("label",{},el("input",{type:"checkbox",checked:!!v[i],disabled:me.admin,onchange:e=>{if(today()!==d){render();return}const a=((db.namaz[d]=db.namaz[d]||{})[s.id]||[0,0,0,0,0]);a[i]=e.target.checked?1:0;db.namaz[d][s.id]=a;save()}})," "+n))),p(me.admin?"കാണാൻ മാത്രം":"രാത്രി 11:59 വരെ മാത്രം മാറ്റാം","mut"))})},
 leave(){const k=scope(),mine=db.leaves.filter(l=>k.some(s=>s.id===l.sid));
  const locked=k.flatMap(s=>pending(s.id)).filter(g=>g.blocked);
@@ -255,6 +261,21 @@ gallery:()=>[me.admin&&form([["cap","അടിക്കുറിപ്പ്"],[
  const draw=()=>fs.collection("admins").get().then(q=>box.replaceChildren(...q.docs.filter(d=>d.id!==me.uid).map(d=>{const v=d.data();return card(el("b",{textContent:v.user}),p("ക്ലാസ്: "+v.classes.join(", "),"mut"),row(p(v.approved?"അംഗീകരിച്ചു":"കാത്തിരിക്കുന്നു","warn"),btn("ക്ലാസ് മാറ്റുക",()=>editClasses(d.ref,v,draw)),btn(v.approved?"തടയുക":"അംഗീകരിക്കുക",()=>d.ref.update({approved:!v.approved}).then(draw).catch(failed),v.approved?"":"go")))}))).catch(failed);
  draw();return[backupCard(),h("ഉസ്താദുമാർ"),box]}
 };
+// totals copied from the paper register; app records after "upto" are added on top
+function oldAttendance(){const upto=el("input",{type:"date",id:"oldupto",max:today(),defaultValue:(scope().find(s=>s.old)||{old:{upto:today()}}).old.upto});
+ const num=v=>el("input",{type:"number",inputMode:"numeric",min:0,defaultValue:v==null?"":v});
+ const rows=scope().map(s=>({s,p:num((s.old||{}).p),t:num((s.old||{}).t)}));
+ const close_=()=>{sel.old=false;render()};
+ const keep=()=>{if(!upto.value||upto.value>today())return toast("തീയതി ശരിയാക്കുക");const got=[];
+  for(const r of rows){const a=r.p.value.trim(),b=r.t.value.trim();if(!a&&!b)continue;const P=Number(a),T=Number(b);
+   if(!a||!b||!Number.isInteger(P)||!Number.isInteger(T)||P<0||P>T)return toast(r.s.name+": രണ്ട് എണ്ണവും ശരിയായി ചേർക്കുക");got.push([r.s,{p:P,t:T,upto:upto.value}])}
+  if(!got.length)return toast("ഒന്നും ചേർത്തിട്ടില്ല");got.forEach(([s,v])=>s.old=v);sel.old=false;save();render();toast(got.length+" കുട്ടികളുടെ ഹാജർ സേവ് ആയി ✅")};
+ return[btn("◀ ഇന്നത്തെ ഹാജർ",close_),p("രജിസ്റ്ററിലെ ആകെ എണ്ണം ചേർക്കുക. താഴെയുള്ള തീയതിക്ക് ശേഷം ആപ്പിൽ എടുക്കുന്ന ഹാജർ ഇതിനോട് തനിയെ കൂടും.","mut"),card(el("label",{},"ഈ തീയതി വരെയുള്ള എണ്ണം",upto)),
+  ...rows.map(r=>{const c=card(el("b",{textContent:r.s.adm+" · "+r.s.name}),row(el("label",{},"ഹാജരായ ദിവസം",r.p),el("label",{},"ആകെ ദിവസം",r.t)));c.classList.add("old");return c}),
+  rows.length?btn("എല്ലാം സേവ് ചെയ്യുക",keep,"go"):p("ഈ ക്ലാസിൽ കുട്ടികൾ ഇല്ല","mut")]}
+// the live listener only holds recent months, so the profile total reads every record once
+let allAtt={};
+function loadAtt(sid){allAtt[sid]=null;fs.collection("students/"+sid+"/att").get().then(q=>{allAtt[sid]={};q.docs.forEach(d=>{allAtt[sid][d.id]=d.data().v});if(page==="me")render()}).catch(e=>{console.error(e);delete allAtt[sid]})}
 const MENU=[["home","🏠 ഹോം"],["students","🎓 വിദ്യാർത്ഥി"],["attendance","✅ ഹാജർ"],["namaz","🤲 നിസ്കാരം"],["leave","📝 ലീവ്"],["fees","💰 ഫീസ്"],["marks","📊 മാർക്ക്"],["hifz","📖 ഹിഫ്ള്"],["notices","📢 അറിയിപ്പ്"],["lessons","📚 പാഠം"],["ustads","👳 ഉസ്താദ്"],["times","🕰️ സമയം"],["gallery","🖼️ ഗാലറി"],["model","❓ ചോദ്യങ്ങൾ"],["exam","🗓️ പരീക്ഷ"],["games","🎮 ഗെയിം"]];
 // Kannur, IST. Fajr/Isha 18 degrees, Asr shadow 1x (Shafi). Result: minutes after midnight.
 function prayerMins(date){const LAT=11.8745,LNG=75.3704,r=Math.PI/180,[y,m,d]=date.split("-").map(Number);
@@ -648,7 +669,7 @@ hifz:"M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",less
 notices:"M4 10v4h3l9 5V5l-9 5zM19 9c2 2 2 4 0 6M7 14l1 6h3l-1-5",ustads:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-9 16-9 16 0",times:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l4 2",gallery:"M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9v.1",madrasa:"M4 21V11c0-5 8-8 8-8s8 3 8 8v10M9 21v-5a3 3 0 0 1 6 0v5M2 21h20"};
 const icon=n=>{const ns="http://www.w3.org/2000/svg",v=document.createElementNS(ns,"svg"),d=document.createElementNS(ns,"path");v.setAttribute("viewBox","0 0 24 24");for(const[k,x]of Object.entries({fill:"none",stroke:"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round"}))v.setAttribute(k,x);d.setAttribute("d",ICON[n]||ICON.home);v.append(d);return v};
 const GROUPS={kid:["students","attendance","namaz","leave","fees","marks","approve"],study:["hifz","lessons","model","exam","games"],madrasa:["notices","ustads","times","gallery"]};
-const go=id=>{page=id;render();window.scrollTo({top:0,behavior:"smooth"})};
+const go=id=>{page=id;if(id==="me")allAtt={};if(id!=="attendance")sel.old=false;render();window.scrollTo({top:0,behavior:"smooth"})};
 const groupTitle=k=>({kid:me.admin?"ക്ലാസ്":"എന്റെ കുട്ടി",study:"പഠനം",madrasa:"മദ്റസ"})[k];
 function tiles(k){const all=me.sadr?[...MENU,["approve","👥 അംഗീകാരം"]]:MENU;
  return[h(groupTitle(k)),el("div",{className:"menu"},GROUPS[k].filter(id=>id!=="games"||hasGames()).map(id=>all.find(m=>m[0]===id)).filter(Boolean).map(m=>{const b=btn("",()=>go(m[0]));b.append(el("span",{className:"ic"},icon(m[0])),el("span",{textContent:m[1].slice(m[1].indexOf(" ")+1)}));return b}))]}
@@ -660,12 +681,16 @@ async function changePassword(v){if(v.next.length<6)return toast("പുതി�
 function savePhone(sid,v){const n=v.phone.replace(/[\s-]/g,"");if(!/^\+?\d{10,14}$/.test(n))return toast("ഫോൺ നമ്പർ ശരിയല്ല");fs.doc("students/"+sid).update({phone:n}).then(()=>toast("നമ്പർ സേവ് ആയി ✅")).catch(failed)}
 function profile(out){const sub=page.split(":")[1];
  if(sub==="pw")return[h("പാസ്‌വേഡ് മാറ്റുക"),form([["old","പഴയ പാസ്‌വേഡ്","password"],["next","പുതിയ പാസ്‌വേഡ്","password"],["again","പുതിയ പാസ്‌വേഡ് ഒന്നുകൂടി","password"]],"പാസ്‌വേഡ് മാറ്റുക",changePassword)];
- if(sub==="info")return[h(me.admin?"എന്റെ വിവരങ്ങൾ":"കുട്ടിയുടെ വിവരങ്ങൾ"),...(me.admin?[card(el("b",{textContent:userName()}),p(me.sadr?"സദർ ഉസ്താദ്":"ഉസ്താദ്"),p("യൂസർ നെയിം: "+userName()),p("ക്ലാസ്: "+me.classes.join(", "),"mut"))]
+ if(sub==="info")return[h("എന്റെ വിവരങ്ങൾ"),...(me.admin?[card(el("b",{textContent:userName()}),p(me.sadr?"സദർ ഉസ്താദ്":"ഉസ്താദ്"),p("യൂസർ നെയിം: "+userName()),p("ക്ലാസ്: "+me.classes.join(", "),"mut"))]
   :[p("ലോഗിൻ ഐഡി: "+userName(),"mut"),...kids().map(k=>card(el("b",{textContent:k.name}),p("ക്ലാസ് "+k.cls+" · അഡ്മിഷൻ "+k.adm,"mut"),p("സ്റ്റുഡന്റ് ഐഡി: "+k.id),form([["phone","രക്ഷിതാവിന്റെ ഫോൺ നമ്പർ","tel",null,k.phone||""]],"നമ്പർ സേവ് ചെയ്യുക",v=>savePhone(k.id,v))))])];
- const item=(icn,title,f)=>{const b=btn("",f,"item");b.append(el("i",{},icon(icn)),el("span",{textContent:title}),el("em",{textContent:"›"}));return b};
- return[h("പ്രൊഫൈൽ"),card(el("b",{textContent:me.admin?userName():kids().map(k=>k.name).join(", ")||userName()}),p(me.admin?(me.sadr?"സദർ ഉസ്താദ്":"ഉസ്താദ്"):"രക്ഷിതാവിന്റെ അക്കൗണ്ട്","mut")),
-  item("ustads",me.admin?"എന്റെ വിവരങ്ങൾ":"കുട്ടിയുടെ വിവരങ്ങൾ",()=>go("me:info")),item("approve","പാസ്‌വേഡ് മാറ്റുക",()=>go("me:pw")),item("notices","About us · ബന്ധപ്പെടുക",about),
-  !installed()&&item("home","ആപ്പ് ഡൗൺലോഡ്",install),item("leave","ലോഗൗട്ട്",()=>out().click())]}
+ const idCard=(label,name,...rows)=>card(el("small",{textContent:label}),el("strong",{textContent:name}),...rows);
+ const total=k=>{if(!(k.id in allAtt))loadAtt(k.id);const all=allAtt[k.id];if(!all)return"ഹാജർ (ആകെ): ലോഡ് ചെയ്യുന്നു…";
+  const o=k.old||{p:0,t:0,upto:""},m={...all};for(const d in db.att)if(db.att[d][k.id])m[d]=db.att[d][k.id];
+  const got=Object.keys(m).filter(d=>d>o.upto).map(d=>m[d]),T=o.t+got.length;return"ഹാജർ (ആകെ): "+(T?o.p+got.filter(v=>v==="P").length+" / "+T+" ദിവസം":"ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല")};
+ const cards=me.admin?[idCard(me.sadr?"സദർ ഉസ്താദ്":"ഉസ്താദ്",userName(),p("ക്ലാസ്: "+me.classes.join(", ")),p("യൂസർ നെയിം: "+userName(),"mut"))]
+  :kids().map(k=>idCard("രക്ഷിതാവ്",k.name,p("ക്ലാസ്: "+k.cls),p(total(k)),p("സ്റ്റുഡന്റ് ഐഡി: "+k.id,"mut"),p("അഡ്മിഷൻ നമ്പർ: "+k.adm,"mut")));
+ cards.forEach(c=>c.classList.add("idc"));
+ return[...cards,btn("എന്റെ വിവരങ്ങൾ",()=>go("me:info"),"pill"),btn("പാസ്‌വേഡ് മാറ്റുക",()=>go("me:pw"),"pill"),btn("ലോഗൗട്ട്",()=>out().click(),"pill"),btn("About us",about,"link")]}
 function tabbar(){const here=page.startsWith("me")?"me":page==="home"?page:page.startsWith("g:")?page.slice(2):Object.keys(GROUPS).find(k=>GROUPS[k].includes(page));
  return el("nav",{className:"tabs"},[["home","ഹോം","home"],["kid",groupTitle("kid"),"students"],["study","പഠനം","hifz"],["madrasa","മദ്റസ","madrasa"],["me",me.admin?userName():(kids()[0]||{}).name||"ഞാൻ","ustads"]].map(([k,t,ic])=>{const b=btn("",()=>go(k==="home"||k==="me"?k:"g:"+k),here===k?"on":"");b.append(el("i",{},icon(ic)),el("span",{textContent:t}));return b}))}
 // inner pages: only the page name and a back arrow (the big header stays on home and login)
