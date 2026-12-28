@@ -125,8 +125,9 @@ header[hidden]{display:none}
 .pill{align-self:center;width:88%;padding:13px;border-radius:999px;background:var(--card);border-color:#c9a44f80}
 .link{align-self:center;background:none;border:0;box-shadow:none;color:var(--acc);text-decoration:underline;text-underline-offset:4px;padding:12px 20px;margin-top:6px}
 .old label{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mut)}.old input{width:100%;min-width:0;box-sizing:border-box}
+.guide{width:100%;max-height:58vh;border-radius:16px;background:#000}
 </style>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v31</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v33</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -198,7 +199,7 @@ const card=(...k)=>el("div",{className:"card"},...k),row=(...k)=>el("div",{class
 const btn=(t,f,c)=>el("button",{type:"button",textContent:t,className:c||"",onclick:f});
 function toast(t){modal(p(t),btn("ശരി",close,"go"))}
 let greet=false;
-function modal(...k){if(greet){greet=false;k.unshift(el("div",{style:"text-align:center"},el("div",{textContent:"السَّلَامُ عَلَيْكُمْ",dir:"rtl",lang:"ar",style:"font-size:1.9rem;color:var(--acc);line-height:1.8"}),el("b",{textContent:"Assalamu Alaikum"}),p("🌙 "+hijri()),p("📅 "+gdate(),"mut"),...special().map(t=>p(t,"warn")),...examLines()))}pop.replaceChildren(card(...k));pop.hidden=false}function close(){pop.hidden=true}
+function modal(...k){if(greet){greet=false;k.unshift(el("div",{style:"text-align:center"},el("div",{textContent:"السَّلَامُ عَلَيْكُمْ",dir:"rtl",lang:"ar",style:"font-size:1.9rem;color:var(--acc);line-height:1.8"}),el("b",{textContent:"Assalamu Alaikum"}),p("🌙 "+hijri()),p("📅 "+gdate(),"mut"),...special().map(t=>p(t,"warn")),...examLines()))}pop.replaceChildren(card(...k));pop.hidden=false}function close(){pop.hidden=true;if(window.speechSynthesis)speechSynthesis.cancel();pop.querySelectorAll("video").forEach(v=>v.pause())}
 function del(list,item){let sure=false;const b=btn("നീക്കുക",()=>{if(!sure){sure=true;b.textContent="ഉറപ്പാണോ?";return}db[list].splice(db[list].indexOf(item),1);save();render()});return b}
 // fields: [key,label,type,options,value]
 function form(fields,label,done){const f=el("form",{className:"card"}),ins={};
@@ -244,7 +245,7 @@ leave(){const k=scope(),mine=db.leaves.filter(l=>k.some(s=>s.id===l.sid));
 fees:()=>records("fees",[["month","മാസം","month",null,month()],["amt","തുക ₹","number"],["paid","സ്ഥിതി","select",["ബാക്കി","അടച്ചു"]]],r=>r.month+" · ₹"+r.amt+" · "+r.paid),
 marks:()=>{const list=scope(),sets=list.flatMap(st=>[...new Set(db.marks.filter(m=>m.sid===st.id).map(m=>m.exam))].map(x=>[st,x]));
  if(!me.admin)return sets.length?sets.map(([st,x])=>report(st,x)):[p("മാർക്ക് ലിസ്റ്റ് ആയിട്ടില്ല","mut")];
- return[sets.length&&h("പ്രോഗ്രസ് റിപ്പോർട്ട്"),...sets.map(([st,x])=>btn("📄 "+st.name+" · "+x,()=>modal(report(st,x),btn("അടയ്ക്കുക",close)))),h("മാർക്ക് ചേർക്കുക"),
+ return[sets.length>0&&h("പ്രോഗ്രസ് റിപ്പോർട്ട്"),...sets.map(([st,x])=>btn("📄 "+st.name+" · "+x,()=>modal(report(st,x),btn("അടയ്ക്കുക",close)))),h("മാർക്ക് ചേർക്കുക"),
   markEntry(),h("ചേർത്ത മാർക്കുകൾ"),...db.marks.filter(inScope).map(r=>card(row(p(sname(r.sid)+" · "+r.exam+" · "+r.sub+": "+r.mark+"/"+r.max),del("marks",r))))]},
 hifz:()=>records("hifz",[["text","ഹിഫ്ള് (സൂറത്ത് / ആയത്ത് വരെ)"]],r=>r.text),
 notices:()=>listing("notices",[["text","അറിയിപ്പ്","area"]],r=>r.text),
@@ -629,13 +630,28 @@ function parentSignup(go){const multi=el("input",{type:"checkbox"}),extra=el("di
    try{await b.commit()}catch(e){await c.user.delete();throw e}return c.user},"ഐഡി തെറ്റാണ്, അല്ലെങ്കിൽ അക്കൗണ്ട് നിലവിലുണ്ട്")});
  f.insertBefore(el("label",{},multi," ഒന്നിൽ കൂടുതൽ കുട്ടികൾ ഉണ്ട്"),f.lastChild);f.insertBefore(extra,f.lastChild);
  return[h("രക്ഷിതാവ് സൈൻ അപ്പ്"),f,btn("ലോഗിൻ പേജ്",go("login"))]}
+// sign-up tutorial: the video plays and the phone's own Malayalam voice reads each step
+const GUIDE={"usthad": [[0, "ഉസ്താദ് അക്കൗണ്ട് ഉണ്ടാക്കുന്ന വിധം"], [3, "ഉസ്താദ് അക്കൗണ്ട്: അഡ്മിൻ സൈൻ അപ്പ് അമർത്തുക"], [8, "യൂസർ നെയിമും പാസ്‌വേഡും കൊടുത്ത്, പഠിപ്പിക്കുന്ന ക്ലാസ് ടിക്ക് ചെയ്യുക"], [13, "ശേഷം താഴെയുള്ള ബട്ടൺ അമർത്തുക"], [18, "സദർ ഉസ്താദ് അംഗീകരിച്ചാൽ അക്കൗണ്ട് തുറക്കാം"], [23, "സദർ ഉസ്താദ്: ക്ലാസ് പിന്നെ അംഗീകാരം"], [28, "പുതിയ ഉസ്താദിനെ അംഗീകരിക്കുക"], [33, "ഉസ്താദ് കുട്ടിയെ ചേർക്കുന്നു: വിദ്യാർത്ഥി പേജിൽ വിവരം നൽകി സേവ് ചെയ്യുക"], [38, "കുട്ടിക്ക് ഒരു സ്റ്റുഡന്റ് ഐഡി കിട്ടും. ഇത് രക്ഷിതാവിന് മാത്രം കൊടുക്കുക"]], "parent": [[0, "രക്ഷിതാവ് അക്കൗണ്ട് ഉണ്ടാക്കുന്ന വിധം"], [3, "രക്ഷിതാവ് അക്കൗണ്ട്: രക്ഷിതാവ് സൈൻ അപ്പ് അമർത്തുക"], [8, "ഉസ്താദ് തന്ന സ്റ്റുഡന്റ് ഐഡിയും, സ്വന്തമായി ഒരു പാസ്‌വേഡും (കുറഞ്ഞത് 6 അക്ഷരം)"], [13, "അക്കൗണ്ട് ഉണ്ടാക്കുക അമർത്തുക"], [18, "അക്കൗണ്ട് റെഡി. തുറക്കുമ്പോൾ സലാമും ഇന്നത്തെ തീയതിയും കാണാം"], [23, "പിന്നീട് കയറാൻ: യൂസർ നെയിം ആയി സ്റ്റുഡന്റ് ഐഡി, പിന്നെ പാസ്‌വേഡ്"]]};
+function guide(){modal(el("b",{textContent:"🎬 അക്കൗണ്ട് എങ്ങനെ ഉണ്ടാക്കാം?"}),p("നിങ്ങൾ ആരാണ്?","mut"),btn("👨‍👦 ഞാൻ രക്ഷിതാവ്",()=>playGuide("parent"),"go"),btn("👳 ഞാൻ ഉസ്താദ്",()=>playGuide("usthad"),"go"),btn("ഒഴിവാക്കുക",close))}
+function playGuide(kind){const talk=window.speechSynthesis,cues=GUIDE[kind];let at=-1,sound=true;
+ const v=el("video",{src:"guide-"+kind+".mp4",controls:true,playsInline:true,className:"guide"});
+ const resume=()=>{if(!pop.hidden&&v.isConnected&&v.dataset.wait){delete v.dataset.wait;v.play().catch(()=>{})}};
+ const say=t=>{if(!talk||!sound)return;const u=new SpeechSynthesisUtterance(t);u.lang="ml-IN";u.rate=.95;const voice=talk.getVoices().find(x=>/^ml/i.test(x.lang));if(voice)u.voice=voice;u.onend=u.onerror=resume;talk.speak(u)};
+ v.ontimeupdate=()=>{let i=cues.length-1;while(i>0&&v.currentTime<cues[i][0])i--;if(i===at)return;const next=i===at+1;at=i;
+  // still reading the last step: hold the picture until the voice finishes
+  if(talk&&sound&&next&&talk.speaking){v.dataset.wait="1";v.pause()}else if(talk)talk.cancel();say(cues[i][1])};
+ v.onerror=()=>toast("വീഡിയോ തുറക്കാൻ പറ്റിയില്ല. ഇന്റർനെറ്റ് നോക്കുക.");
+ const mute=btn("🔊 ശബ്ദം ഓൺ",()=>{sound=!sound;mute.textContent=sound?"🔊 ശബ്ദം ഓൺ":"🔇 ശബ്ദം ഓഫ്";if(!sound&&talk){talk.cancel();resume()}});
+ modal(v,mute,p("ശബ്ദം കേൾക്കുന്നില്ലെങ്കിൽ ഫോണിലെ Text-to-speech-ൽ മലയാളം ഡൗൺലോഡ് ചെയ്യുക.","mut"),btn("അടയ്ക്കുക",close,"go"));v.play().catch(()=>{})}
+// shown by itself only the first time someone reaches the login page on this phone
+function firstGuide(){try{if(localStorage.getItem("tharbiya-guide"))return;localStorage.setItem("tharbiya-guide","1")}catch(e){return}guide()}
 function login(){const mode=sel.mode2||"login",go=m=>()=>{sel={mode2:m};render()};
  if(mode==="admin")return adminSignup(go);if(mode==="parent")return parentSignup(go);
  return[blocked&&card(p(blocked,"warn")),h("ലോഗിൻ"),
  form([["user","സ്റ്റുഡന്റ് ഐഡി / അഡ്മിൻ യൂസർ നെയിം"],["pass","പാസ്‌വേഡ്","password"]],"ലോഗിൻ",v=>{blocked="";const isId=/^MD-/i.test(v.user);
   run(async()=>(await signIn(isId?clean(v.user):v.user+".admin",v.pass)).user,"ഐഡിയോ പാസ്‌വേഡോ തെറ്റാണ്")}),
  p("ഒന്നിൽ കൂടുതൽ കുട്ടികൾ ഉണ്ടെങ്കിൽ ആദ്യം കൊടുത്ത ഐഡി വെച്ച് ലോഗിൻ ചെയ്യുക.","mut"),
- btn("രക്ഷിതാവ് സൈൻ അപ്പ്",go("parent")),btn("അഡ്മിൻ സൈൻ അപ്പ്",go("admin"))]}
+ btn("രക്ഷിതാവ് സൈൻ അപ്പ്",go("parent")),btn("അഡ്മിൻ സൈൻ അപ്പ്",go("admin")),btn("🎬 അക്കൗണ്ട് എങ്ങനെ ഉണ്ടാക്കാം?",guide)]}
 async function dayReport(day,shift){modal(p("എടുക്കുന്നു…"));
  const back=row(btn("◀ കലണ്ടർ",()=>calendar(shift)),btn("അടയ്ക്കുക",close,"go"));
  try{const list=scope(),read=async(c,id)=>{const d=await fs.doc("students/"+id+"/"+c+"/"+day).get();return d.exists?d.data():null};
@@ -705,7 +721,7 @@ function render(){
  app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},bar,me&&!inner&&(me.admin?(me.cls?[me.cls]:[]):myClasses()).map(countdown),!navigator.onLine&&p("📴 ഇന്റർനെറ്റ് ഇല്ല. സേവ് ചെയ്യുന്നത് നെറ്റ് വരുമ്പോൾ അയയ്ക്കും. നിസ്കാരം അന്ന് തന്നെ നെറ്റ് ഓൺ ചെയ്യണം.","warn"),view,!inner&&!installed()&&btn("📲 ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക",install),me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mansoor Baqavi"}),me&&me.cls!==null&&tabbar()));
  if(lastPage!==page){lastPage=page;app.firstChild.classList.add("enter")}
  if(me&&!me.admin){const g=kids().flatMap(s=>pending(s.id)).find(g=>!g.blocked);if(g&&popped!==g.sid+g.ret){popped=g.sid+g.ret;modal(p(sname(g.sid)+": ലീവ് ലെറ്റർ ഇന്ന് തന്നെ സമർപ്പിക്കണം","warn"),letterForm(g),btn("പിന്നീട്",close))}}
- nudge();if(me&&greet)modal(btn("ശരി",close,"go"))}
+ nudge();if(me&&greet)modal(btn("ശരി",close,"go"));if(!me&&!blocked&&!sel.mode2&&pop.hidden)firstGuide()}
 auth.onAuthStateChanged(u=>{if(!busy)start(u)});
 setInterval(()=>{if(me&&db&&pop.hidden&&(page==="home"||page==="times")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&![...app.querySelectorAll("textarea")].some(t=>t.value))render();else nudge()},30000);
 </script>
