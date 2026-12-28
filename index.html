@@ -5,8 +5,8 @@
 <title>തർബിയ</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0c0c0e">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="gold192.png">
+<link rel="apple-touch-icon" href="gold192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Amiri:wght@700&display=swap">
 <style>
 [hidden]{display:none!important}body{margin:0}*{box-sizing:border-box}
@@ -100,9 +100,6 @@ h2{font-size:1rem;font-weight:700}h2::after{background:linear-gradient(90deg,var
 .tabs button.on{color:var(--acc)}.tabs button.on i{background:var(--hero);color:#efd58f}
 .enter>:not(.tabs){animation:rise .35s ease both}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 #pop>div{animation:rise .3s ease both;border-radius:28px}
-#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(90% 60% at 50% 35%,#2a2418,#0c0c0e 70%);color:#f3ead6;text-align:center;animation:gone .5s ease 1.6s forwards}
-#splash svg{width:104px;height:72px;fill:#efd58f;animation:rise .8s ease both}#splash b{font-size:2rem;animation:rise .8s .15s both}#splash span{color:#b9a77f;animation:rise .8s .3s both}
-#splash em{width:120px;height:2px;margin-top:18px;background:linear-gradient(90deg,transparent,#efd58f,transparent);animation:load 1.2s ease-in-out infinite}
 @keyframes load{from{transform:scaleX(.2);opacity:.4}50%{transform:scaleX(1);opacity:1}to{transform:scaleX(.2);opacity:.4}}@keyframes gone{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
 /* black + gold */
@@ -129,8 +126,7 @@ header[hidden]{display:none}
 .link{align-self:center;background:none;border:0;box-shadow:none;color:var(--acc);text-decoration:underline;text-underline-offset:4px;padding:12px 20px;margin-top:6px}
 .old label{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mut)}.old input{width:100%;min-width:0;box-sizing:border-box}
 </style>
-<div id="splash" aria-hidden="true"><svg viewBox="0 0 64 44"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><b>തർബിയ</b><span>Sibgathul Islam Madrassa</span><em></em></div>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v28</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v31</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -286,7 +282,7 @@ function prayerMins(date){const LAT=11.8745,LNG=75.3704,r=Math.PI/180,[y,m,d]=da
  return[T(-18,-1,5),at(12).noon+1/60,T(asr,1,15.5),T(-.833,1,18.3),T(-18,1,19.5),T(-.833,-1,6.5)].map((h,i)=>Math.round(h*60)+(+(db.adj||[])[i]||0))}
 const clock=m=>((Math.floor(m/60)+11)%12+1)+":"+String(m%60).padStart(2,"0")+(m<720?" AM":" PM");
 function timesCard(){const t=prayerMins(today()),now=new Date(),nm=now.getHours()*60+now.getMinutes(),next=off?-1:t.slice(0,5).findIndex(x=>x>nm);
- return card(el("b",{textContent:"🕰️ കണ്ണൂർ നിസ്കാര സമയം"}),...NZ.map((n,i)=>row(p(n+(i===next?" · അടുത്തത്":""),i===next?"warn":""),p(clock(t[i]),i===next?"warn":""))))}
+ return card(el("b",{textContent:"🕰️ കണ്ണൂർ നിസ്കാര സമയം"}),...[["🌅 ഉദയം",t[5]],["🌇 അസ്തമയം",t[3]-(+(db.adj||[])[3]||0)]].reduce((rows,[n,m],k)=>{rows.splice(k?4:1,0,row(p(n,"mut"),p(clock(m),"mut")));return rows},NZ.map((n,i)=>row(p(n+(i===next?" · അടുത്തത്":""),i===next?"warn":""),p(clock(t[i]),i===next?"warn":"")))))}
 const shown=new Set();
 // parent reminders: a time has ended, or 10 / 5 minutes remain
 function nudge(){if(!me||me.admin||off||!pop.hidden)return;const t=prayerMins(today()),now=new Date(),nm=now.getHours()*60+now.getMinutes(),d=today();
