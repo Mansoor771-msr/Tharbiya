@@ -126,8 +126,19 @@ header[hidden]{display:none}
 .link{align-self:center;background:none;border:0;box-shadow:none;color:var(--acc);text-decoration:underline;text-underline-offset:4px;padding:12px 20px;margin-top:6px}
 .old label{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mut)}.old input{width:100%;min-width:0;box-sizing:border-box}
 .guide{width:100%;max-height:58vh;border-radius:16px;background:#000}
+.dtcard{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border-radius:20px;background:linear-gradient(120deg,#26221a,#1f1d22);border:1px solid #c9a44f88}
+.dtcard .fan{position:relative;width:78px;height:70px;flex:none}.dtcard .fan .th{position:absolute;top:6px;left:18px;width:42px}
+.dtcard .fan .th:nth-child(1){transform:rotate(-16deg);left:2px}.dtcard .fan .th:nth-child(3){transform:rotate(14deg);left:34px}
+.dtcard .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.dtcard strong{color:var(--acc);font-size:1.15rem}.dtcard small{color:var(--mut);line-height:1.5}.dtcard em{font-style:normal;font-size:1.8rem;color:var(--acc)}
+.dtset{display:flex;align-items:center;gap:10px;color:var(--acc);font-weight:700;margin-top:6px}.dtset::after{content:"";flex:1;border-top:1px dashed #c9a44f55}
+.dtgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dtitem{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 8px;border-radius:14px;line-height:1.4}
+.th{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:52px;aspect-ratio:3/4;box-sizing:border-box;padding:7px 6px;border-radius:5px;background:#fbf8ef;border:1.5px solid #c9a44f;box-shadow:0 4px 10px #0007;font-style:normal}
+.th b{width:70%;height:5px;border-radius:3px;background:#0d5c47}.th.dark b{background:#f3d589}.th u{width:100%;height:3px;border-radius:2px;background:#9aaca5}.th.dark u{background:#ffffff80}
+.th s{width:100%;flex:1;background:repeating-linear-gradient(#9aaca5 0 1px,transparent 1px 9px),repeating-linear-gradient(90deg,#9aaca5 0 1px,transparent 1px 13px);border:1px solid #9aaca5}
+.th em{font-style:normal;font-size:1.3rem;color:#ffd76a;line-height:1.6}
 </style>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v34</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v36</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -255,7 +266,11 @@ times:()=>[timesCard(),card(p(hijri()),p("സമയം തനിയെ കണക
 model:()=>modelPage(),games:()=>gamesPage(),exam:()=>examPage(),
 gallery:()=>[me.admin&&form([["cap","അടിക്കുറിപ്പ്"],["file","ഫോട്ടോ","file"]],"ചേർക്കുക",v=>{if(!v.file)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1000/im.width),c=el("canvas",{width:im.width*k,height:im.height*k});c.getContext("2d").drawImage(im,0,0,c.width,c.height);db.gallery.unshift({id:id(),cls:me.cls,cap:v.cap,img:c.toDataURL("image/jpeg",.7)});save();render()};im.src=URL.createObjectURL(v.file)}),...db.gallery.filter(seen).map(g=>card(el("img",{src:g.img,alt:g.cap,style:"cursor:pointer",onclick:()=>modal(el("img",{src:g.img,alt:g.cap,style:"width:100%;max-height:70vh;object-fit:contain"}),p(g.cap),btn("അടയ്ക്കുക",close,"go"))}),row(p(g.cap),me.admin&&del("gallery",g))))]
 ,approve:()=>{const box=el("div",{style:"display:flex;flex-direction:column;gap:10px"},p("ലോഡ് ചെയ്യുന്നു…","mut"));
- const draw=()=>fs.collection("admins").get().then(q=>box.replaceChildren(...q.docs.filter(d=>d.id!==me.uid).map(d=>{const v=d.data();return card(el("b",{textContent:v.user}),p("ക്ലാസ്: "+v.classes.join(", "),"mut"),row(p(v.approved?"അംഗീകരിച്ചു":"കാത്തിരിക്കുന്നു","warn"),btn("ക്ലാസ് മാറ്റുക",()=>editClasses(d.ref,v,draw)),btn(v.approved?"തടയുക":"അംഗീകരിക്കുക",()=>d.ref.update({approved:!v.approved}).then(draw).catch(failed),v.approved?"":"go")))}))).catch(failed);
+ const who=(d,gone)=>{const v=d.data();if(gone)return card(el("b",{textContent:v.user}),row(p("ഒഴിവാക്കി","mut"),btn("തിരികെ ചേർക്കുക",()=>editClasses(d.ref,v,draw))));
+  let sure=false;const out_=btn("ഒഴിവായി പോയി · നീക്കുക",()=>{if(!sure){sure=true;out_.textContent="ഉറപ്പാണോ? ഒന്നുകൂടി അമർത്തുക";return}d.ref.update({approved:false,classes:[]}).then(draw).catch(failed)});
+  return card(el("b",{textContent:v.user}),p("ക്ലാസ്: "+v.classes.join(", "),"mut"),row(p(v.approved?"അംഗീകരിച്ചു":"കാത്തിരിക്കുന്നു","warn"),btn("ക്ലാസ് മാറ്റുക",()=>editClasses(d.ref,v,draw)),btn(v.approved?"തടയുക":"അംഗീകരിക്കുക",()=>d.ref.update({approved:!v.approved}).then(draw).catch(failed),v.approved?"":"go")),!v.sadr&&out_)};
+ const draw=()=>fs.collection("admins").get().then(q=>{const all=q.docs.filter(d=>d.id!==me.uid),gone=d=>!d.data().approved&&!d.data().classes.length,left=all.filter(gone);
+  box.replaceChildren(...all.filter(d=>!gone(d)).map(d=>who(d)),...(left.length?[h("ഒഴിവാക്കിയവർ"),...left.map(d=>who(d,true))]:[]))}).catch(failed);
  draw();return[backupCard(),h("ഉസ്താദുമാർ"),box]}
 };
 // totals copied from the paper register; app records after "upto" are added on top
@@ -680,6 +695,77 @@ const ICON={home:"M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",students:"M2 9l10-5 10 5-
 hifz:"M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",lessons:"M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11",model:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9c1-4 8-2 5 2l-2 2v1M12 17.5v.1",exam:"M6 3h12M6 21h12M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9s8 3 8 9",games:"M7 8h10a5 5 0 0 1 4 8c-1 3-4 1-5-1H8c-1 2-4 4-5 1a5 5 0 0 1 4-8zM8 10v4M6 12h4M16 11v.1M18 13v.1",
 notices:"M4 10v4h3l9 5V5l-9 5zM19 9c2 2 2 4 0 6M7 14l1 6h3l-1-5",ustads:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-9 16-9 16 0",times:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l4 2",gallery:"M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9v.1",madrasa:"M4 21V11c0-5 8-8 8-8s8 3 8 8v10M9 21v-5a3 3 0 0 1 6 0v5M2 21h20"};
 const icon=n=>{const ns="http://www.w3.org/2000/svg",v=document.createElementNS(ns,"svg"),d=document.createElementNS(ns,"path");v.setAttribute("viewBox","0 0 24 24");for(const[k,x]of Object.entries({fill:"none",stroke:"currentColor","stroke-width":"1.8","stroke-linecap":"round","stroke-linejoin":"round"}))v.setAttribute(k,x);d.setAttribute("d",ICON[n]||ICON.home);v.append(d);return v};
+// ഡിസൈൻ സ്റ്റുഡിയോ: ustads make their own posters and printable sheets
+const DT=[["notice","അറിയിപ്പ് പോസ്റ്റർ","#8a2346"],["winner","വിജയി പോസ്റ്റർ","#0d5c78"],["star","ഈ മാസത്തെ താരം","#2a2f86"],
+ ["classtt","ക്ലാസ് ടൈംടേബിൾ"],["hifz","ഹിഫ്ള് ചാർട്ട്"],["homework","ഹോം വർക്ക്","#12705f"],["custom","സ്വന്തം ടേബിൾ"],
+ ["examtt","പരീക്ഷാ ടൈംടേബിൾ"],["qpaper","ചോദ്യ പേപ്പർ"],["result","റിസൾട്ട് ഷീറ്റ്","#155a48"]];
+const DTSETS=[["പോസ്റ്ററുകൾ",["notice","winner","star"]],["ക്ലാസ് മുറിയിലേക്ക്",["classtt","hifz","homework","custom"]],["പരീക്ഷ",["examtt","qpaper","result"]]];
+// a tiny picture of the sheet each tool makes: coloured poster, or white printable page
+const thumb=([id,,color])=>{const t=el("i",{className:"th"+(color?" dark":"")},el("b"),...(["winner","star"].includes(id)?[el("em",{textContent:id==="star"?"★":"🏆"})]:["notice","homework","qpaper"].includes(id)?[el("u"),el("u"),el("u")]:[el("s")]));if(color)t.style.background=color;return t};
+const dmy=d=>d.split("-").reverse().join("-"),WEEK=["ശനി","ഞായർ","തിങ്കൾ","ചൊവ്വ","ബുധൻ","വ്യാഴം"];
+// starting text for each tool. Tables: first line is the heading row, cells split by |
+function dtStart(k){const c=me.cls,names=scope().map(s=>s.name);
+ if(k==="notice")return{title:"അറിയിപ്പ്",sub:today().split("-").reverse().join("-"),body:""};
+ if(k==="classtt")return{title:"ക്ലാസ് ടൈംടേബിൾ",sub:"ക്ലാസ് "+c,body:["ദിവസം | ഒന്നാം പിരീഡ് | രണ്ടാം പിരീഡ്",...WEEK.map(d=>d+" |  | ")].join("\n")};
+ if(k==="examtt"){const tt=ttFor(c);return{title:"പരീക്ഷാ ടൈംടേബിൾ",sub:"ക്ലാസ് "+c,body:["തീയതി | വിഷയം | സമയം",...Object.keys(tt).sort().map(d=>dmy(d)+" | "+tt[d]+" | "+examTime(c,d).join(" – "))].join("\n")}}
+ if(k==="custom")return{title:"",sub:"ക്ലാസ് "+c,body:"പേര് | വിവരം"};
+ if(k==="result"){const mine=db.marks.filter(inScope),exam=(mine[0]||{}).exam||"",sum={};
+  mine.filter(m=>m.exam===exam).forEach(m=>{const t=sum[m.sid]=sum[m.sid]||[0,0];t[0]+=+m.mark;t[1]+=+m.max});
+  const rows=Object.entries(sum).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]).map(([sid,[g,m]])=>sname(sid)+" | "+g+" / "+m+" | "+(m?grade(g*100/m):"-"));
+  return{title:"പരീക്ഷാ ഫലം",sub:(exam?exam+" · ":"")+"ക്ലാസ് "+c,body:["പേര് | മാർക്ക് | ഗ്രേഡ്",...rows].join("\n")}}
+ if(k==="qpaper")return{title:"ചോദ്യ പേപ്പർ",sub:"ക്ലാസ് "+c+" · വിഷയം:            · മാർക്ക്:",body:""};
+ if(k==="star")return{title:"ഈ മാസത്തെ താരം",sub:"ക്ലാസ് "+c,body:""};
+ if(k==="hifz")return{title:"ഹിഫ്ള് ചാർട്ട്",sub:"ക്ലാസ് "+c,body:["പേര് | സൂറത്ത് 1 | സൂറത്ത് 2 | സൂറത്ത് 3",...names.map(n=>n+" |  |  | ")].join("\n")};
+ if(k==="winner")return{title:"അഭിനന്ദനങ്ങൾ",sub:"",body:""};
+ return{title:"ഹോം വർക്ക്",sub:"ക്ലാസ് "+c+" · "+today().split("-").reverse().join("-"),body:""}}
+const DTHINT={notice:"അറിയിപ്പ് ഇവിടെ എഴുതുക",qpaper:"ഓരോ വരിയിൽ ഒരു ചോദ്യം",homework:"ഓരോ വരിയിൽ ഒരു ജോലി",star:"ഓരോ വരിയിൽ ഒരു പേര് (ഒന്നാം സ്ഥാനം ആദ്യം, പരമാവധി 3)",winner:"ഒന്നാം വരി: വിജയിയുടെ പേര്\nരണ്ടാം വരി: മത്സരം\nമൂന്നാം വരി: സ്ഥാനം"};
+const TABLES=["classtt","examtt","custom","result","hifz"],PRINT=["classtt","examtt","custom","qpaper","hifz"],NUMBERED=["qpaper","homework"];
+function drawDesign(k,v){const W=1080,F="Manjari,sans-serif",print=PRINT.includes(k),c=el("canvas",{width:W,height:10}),g=c.getContext("2d");
+ const font=(s,b)=>g.font=(b?"700 ":"")+s+"px "+F;
+ const wrap=(t,max,s,b)=>{font(s,b);const out=[];for(const line of String(t).split("\n")){let cur="";for(const word of line.split(" ")){let w=word;const next=cur?cur+" "+w:w;if(g.measureText(next).width<=max){cur=next;continue}if(cur){out.push(cur);cur=""}
+    while(g.measureText(w).width>max){let n=w.length-1;while(n>1&&g.measureText(w.slice(0,n)).width>max)n--;out.push(w.slice(0,n));w=w.slice(n)}cur=w}out.push(cur)}return out};
+ const P=k==="notice"?["#3a1024","#8a2346","#ffd98a"]:k==="star"?["#0c1440","#2a2f86","#ffd76a"]:k==="winner"?["#04243a","#0d5c78","#ffd76a"]:k==="homework"?["#082c2a","#12705f","#ffe08a"]:["#0b2b25","#155a48","#f3d589"];
+ const ink=print?"#14201c":"#fff",accent=print?"#0d5c47":P[2],ops=[];let y=70;
+ const line=(t,size,color,o={})=>{const max=o.max||W-160,x=o.x??W/2,align=o.align||"center";for(const s of wrap(t,max,size,o.bold!==false)){y+=size*1.45;const at=y;ops.push(()=>{font(size,o.bold!==false);g.fillStyle=color;g.textAlign=align;g.fillText(s,x,at)})}};
+ const rect=(x,at,w,h,fill,stroke)=>ops.push(()=>{if(fill){g.fillStyle=fill;g.fillRect(x,at,w,h)}if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.strokeRect(x,at,w,h)}});
+ line(MADRASA,42,accent);line("Reg. No: "+REGNO+(db.mplace?" · "+db.mplace:""),24,print?"#4b5a55":"#d9e8e2",{bold:false});y+=22;
+ {const at=y;rect(W/2-160,at,320,4,accent)}y+=14;
+ if(v.title)line(v.title,k==="star"||k==="winner"?70:56,ink);if(v.sub)line(v.sub,30,accent);y+=34;
+ const lines=v.body.split("\n").map(s=>s.trim()).filter(Boolean);
+ if(TABLES.includes(k)){const rows=lines.map(l=>l.split("|").map(s=>s.trim())),n=Math.min(6,Math.max(1,...rows.map(r=>r.length))),widths=Array.from({length:n},(_,i)=>i===0&&n>2?1.4:1),sum=widths.reduce((a,b)=>a+b,0),px=widths.map(w=>w*(W-100)/sum),size=n>4?24:30;
+  rows.forEach((r,ri)=>{const cells=px.map((w,i)=>wrap(r[i]||"",w-20,size,ri===0)),h=Math.max(...cells.map(a=>a.length))*size*1.5+24,at=y;let x=50;
+   px.forEach((w,i)=>{rect(x,at,w,h,ri===0?"#0d5c47":ri%2?"#ffffff":"#eef5f1",print?"#7d968d":"#c9a44f");if(!print&&ri)rect(x,at,w,h,ri%2?"#ffffff":"#f4efe0","#c9a44f");const cx=x+w/2;cells[i].forEach((s,j)=>ops.push(()=>{font(size,ri===0);g.fillStyle=ri===0?"#fff":"#14201c";g.textAlign="center";g.fillText(s,cx,at+12+(j+.95)*size*1.4)}));x+=w});y+=h})}
+ else if(k==="star"){lines.slice(0,3).forEach((name,i)=>{const col=["#ffd76a","#dfe6ef","#e6a56f"][i];y+=30;const at=y;ops.push(()=>{g.beginPath();g.arc(W/2,at+62,58,0,7);g.fillStyle=col;g.fill();font(56,true);g.fillStyle="#1a1a2e";g.textAlign="center";g.fillText(String(i+1),W/2,at+82)});y+=122;line(name,i?46:62,col)});y+=30;line("മാശാ അല്ലാഹ്! അഭിനന്ദനങ്ങൾ",34,ink)}
+ else if(k==="winner"){const at=y;ops.push(()=>{font(190,false);g.textAlign="center";g.fillStyle="#fff";g.fillText("🏆",W/2,at+200)});y+=250;if(lines[0])line(lines[0],76,P[2]);if(lines[1])line(lines[1],38,ink);if(lines[2]){y+=26;line(lines[2],48,P[2])}y+=30;line("ബാറകല്ലാഹ്",34,ink)}
+ else if(NUMBERED.includes(k))lines.forEach((t,i)=>{const at=y;line(t,34,ink,{x:150,align:"left",max:W-220,bold:false});ops.push(()=>{font(34,true);g.fillStyle=accent;g.textAlign="right";g.fillText(i+1+".",128,at+34*1.45)});y+=k==="qpaper"?70:30});
+ else lines.forEach(t=>{line(t,42,ink,{bold:false});y+=16});
+ const H=Math.max(1350,Math.ceil(y+140));c.height=H;
+ if(print){g.fillStyle="#fff";g.fillRect(0,0,W,H);g.strokeStyle="#0d5c47";g.lineWidth=6;g.strokeRect(20,20,W-40,H-40)}
+ else{const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,P[0]);bg.addColorStop(.55,P[1]);bg.addColorStop(1,P[0]);g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.strokeStyle="#ffffff14";g.lineWidth=3;for(let i=0;i<9;i++){g.beginPath();g.arc(i%2?W:0,i*H/8,120+i%3*60,0,7);g.stroke()}g.strokeStyle=P[2];g.lineWidth=6;g.strokeRect(22,22,W-44,H-44);g.lineWidth=2;g.strokeRect(38,38,W-76,H-76)}
+ ops.forEach(f=>f());return c}
+async function dtFile(k,v,type){try{await document.fonts.load("700 30px Manjari","അ");await document.fonts.load("30px Manjari","അ")}catch(e){}
+ const c=drawDesign(k,v),blob=type==="pdf"?makePdf(c):await new Promise(r=>c.toBlob(r,"image/png"));
+ return new File([blob],"Tharbiya "+k+" "+today()+"."+type,{type:blob.type})}
+function dtSave(file){const a=el("a",{href:URL.createObjectURL(file),download:file.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+// preview first: the share sheet needs a fresh tap, so its button lives in the preview
+async function dtMake(k,v){if(!v.body.trim())return toast("താഴത്തെ കള്ളിയിൽ വിവരം എഴുതുക");
+ try{const png=await dtFile(k,v,"png"),url=URL.createObjectURL(png),share=navigator.canShare&&navigator.canShare({files:[png]});
+  modal(el("img",{src:url,alt:v.title,style:"width:100%;max-height:52vh;object-fit:contain"}),
+   share&&btn("📤 ഷെയർ (WhatsApp)",()=>navigator.share({files:[png]}).catch(()=>{}),"go"),btn("⬇️ ചിത്രം ഡൗൺലോഡ്",()=>dtSave(png),share?"":"go"),btn("📄 PDF ഡൗൺലോഡ്",()=>dtFile(k,v,"pdf").then(dtSave)),btn("അടയ്ക്കുക",close))}
+ catch(e){console.error(e);toast("ഡിസൈൻ ഉണ്ടാക്കാൻ പറ്റിയില്ല")}}
+let drafts={};
+function designPage(){const k=page.split(":")[1],tool=DT.find(t=>t[0]===k);
+ if(!tool)return[h("ഡിസൈൻ സ്റ്റുഡിയോ"),...DTSETS.flatMap(([name,ids])=>[el("div",{className:"dtset",textContent:name}),el("div",{className:"dtgrid"},ids.map(id=>{const t=DT.find(x=>x[0]===id),b=btn("",()=>go("design:"+id),"dtitem");b.append(thumb(t),el("span",{textContent:t[1]}));return b}))])];
+ const key=me.cls+":"+k,start=dtStart(k),val=drafts[key]||start;
+ const title=el("input",{id:"dt_title",defaultValue:start.title}),sub=el("input",{id:"dt_sub",defaultValue:start.sub}),body=el("textarea",{id:"dt_body",rows:TABLES.includes(k)?10:7,placeholder:DTHINT[k]||"",defaultValue:start.body});
+ title.value=val.title;sub.value=val.sub;body.value=val.body;
+ const read=()=>drafts[key]={title:title.value.trim(),sub:sub.value.trim(),body:body.value};[title,sub,body].forEach(x=>x.oninput=read);
+ const lab=(t,i)=>el("label",{textContent:t,className:"mut",htmlFor:i.id});
+ return[h(tool[1]),card(lab("തലക്കെട്ട്",title),title,lab("ഉപതലക്കെട്ട്",sub),sub,lab(TABLES.includes(k)?"ടേബിൾ (ഓരോ വരിയിലും കള്ളികൾ | കൊണ്ട് വേർതിരിക്കുക)":DTHINT[k].split("\n")[0].startsWith("ഒന്നാം")?"വിജയി, മത്സരം, സ്ഥാനം (ഓരോ വരിയിൽ)":DTHINT[k],body),body,
+  btn("🎨 ഡിസൈൻ ഉണ്ടാക്കുക",()=>dtMake(k,read()),"go"),btn("↺ ആദ്യത്തേത് പോലെ",()=>{delete drafts[key];render()}))]}
+function designCard(){const b=btn("",()=>go("design"),"dtcard");
+ b.append(el("span",{className:"fan"},["winner","classtt","notice"].map(id=>thumb(DT.find(x=>x[0]===id)))),el("span",{className:"txt"},el("strong",{textContent:"ഡിസൈൻ സ്റ്റുഡിയോ"}),el("small",{textContent:"പോസ്റ്ററും ടൈംടേബിളും സ്വന്തമായി ഉണ്ടാക്കാം"})),el("em",{textContent:"›"}));return b}
 const GROUPS={kid:["students","attendance","namaz","leave","fees","marks","approve"],study:["hifz","lessons","model","exam","games"],madrasa:["notices","ustads","times","gallery"]};
 const go=id=>{page=id;if(id==="me")allAtt={};if(id!=="attendance")sel.old=false;render();window.scrollTo({top:0,behavior:"smooth"})};
 const groupTitle=k=>({kid:me.admin?"ക്ലാസ്":"എന്റെ കുട്ടി",study:"പഠനം",madrasa:"മദ്റസ"})[k];
@@ -711,16 +797,16 @@ function tabbar(){const here=page.startsWith("me")?"me":page==="home"?page:page.
 function topBar(view){const [kind,sub]=page.split(":"),group=Object.keys(GROUPS).find(k=>GROUPS[k].includes(page));
  let title=kind==="g"?groupTitle(sub):kind==="me"?"പ്രൊഫൈൽ":((MENU.find(m=>m[0]===page)||[0,""])[1]||(page==="approve"?"👥 അംഗീകാരം":"")).replace(/^\S+ /,"");
  const i=view.findIndex(Boolean);if(i>=0&&view[i].tagName==="H2"){title=view[i].textContent;view.splice(i,1)}
- const up=kind==="g"||page==="me"?"home":kind==="me"?"me":group?"g:"+group:"home";
+ const up=page.startsWith("design:")?"design":kind==="design"||kind==="g"||page==="me"?"home":kind==="me"?"me":group?"g:"+group:"home";
  const b=btn("",()=>go(up));b.ariaLabel="തിരികെ";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
  return el("div",{className:"bar"},b,el("h1",{textContent:title}))}
 function render(){
  const out=()=>btn("ലോഗൗട്ട്",()=>{sel={};popped="";shown.clear();blocked="";auth.signOut()});
  const head=me&&row(el("b",{textContent:me.admin?userName():kids().map(k=>k.name).join(", ")||userName()}),me.admin&&me.cls&&el("select",{ariaLabel:"ക്ലാസ്",onchange:e=>{me.cls=e.target.value;sel={};subscribe()}},me.classes.map(c=>el("option",{value:c,textContent:"ക്ലാസ് "+c,selected:c===me.cls}))));
  const inner=!!me&&!(me.admin&&!me.cls)&&page!=="home";
- const view=!me?login():me.admin&&!me.cls?[head,h("ഏത് ക്ലാസ് വേണം?"),el("div",{className:"menu"},me.classes.map(c=>btn("ക്ലാസ് "+c,()=>{me.cls=c;page="home";sel={};subscribe()},"go")))]:[!inner&&head,...(page.startsWith("me")?profile(out):page.startsWith("g:")?tiles(page.slice(2)):V[page]()),!inner&&btn("📞 About us · ഞങ്ങളെ ബന്ധപ്പെടുക",about)];
+ const view=!me?login():me.admin&&!me.cls?[head,h("ഏത് ക്ലാസ് വേണം?"),el("div",{className:"menu"},me.classes.map(c=>btn("ക്ലാസ് "+c,()=>{me.cls=c;page="home";sel={};subscribe()},"go")))]:[!inner&&head,...(page.startsWith("me")?profile(out):page.startsWith("g:")?tiles(page.slice(2)):page.startsWith("design")&&me.admin?designPage():V[page]()),!inner&&btn("📞 About us · ഞങ്ങളെ ബന്ധപ്പെടുക",about)];
  const bar=inner&&topBar(view);document.querySelector("header").hidden=inner;
- app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},bar,me&&!inner&&(me.admin?(me.cls?[me.cls]:[]):myClasses()).map(countdown),!navigator.onLine&&p("📴 ഇന്റർനെറ്റ് ഇല്ല. സേവ് ചെയ്യുന്നത് നെറ്റ് വരുമ്പോൾ അയയ്ക്കും. നിസ്കാരം അന്ന് തന്നെ നെറ്റ് ഓൺ ചെയ്യണം.","warn"),view,!inner&&!installed()&&btn("📲 ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക",install),me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mansoor Baqavi"}),me&&me.cls!==null&&tabbar()));
+ app.replaceChildren(el("div",{style:"display:flex;flex-direction:column;gap:10px"},bar,me&&!inner&&(me.admin?(me.cls?[me.cls]:[]):myClasses()).map(countdown),!navigator.onLine&&p("📴 ഇന്റർനെറ്റ് ഇല്ല. സേവ് ചെയ്യുന്നത് നെറ്റ് വരുമ്പോൾ അയയ്ക്കും. നിസ്കാരം അന്ന് തന്നെ നെറ്റ് ഓൺ ചെയ്യണം.","warn"),!inner&&me&&me.admin&&me.cls&&designCard(),view,!inner&&!installed()&&btn("📲 ആപ്പ് ഡൗൺലോഡ് ചെയ്യുക",install),me&&el("div",{className:"mut",style:"text-align:center;padding:10px 0",textContent:"Designed by Mansoor Baqavi"}),me&&me.cls!==null&&tabbar()));
  if(lastPage!==page){lastPage=page;app.firstChild.classList.add("enter")}
  if(me&&!me.admin){const g=kids().flatMap(s=>pending(s.id)).find(g=>!g.blocked);if(g&&popped!==g.sid+g.ret){popped=g.sid+g.ret;modal(p(sname(g.sid)+": ലീവ് ലെറ്റർ ഇന്ന് തന്നെ സമർപ്പിക്കണം","warn"),letterForm(g),btn("പിന്നീട്",close))}}
  nudge();if(me&&greet)modal(btn("ശരി",close,"go"));if(!me&&!blocked&&!sel.mode2&&pop.hidden)firstGuide()}
