@@ -138,7 +138,7 @@ header[hidden]{display:none}
 .th s{width:100%;flex:1;background:repeating-linear-gradient(#9aaca5 0 1px,transparent 1px 9px),repeating-linear-gradient(90deg,#9aaca5 0 1px,transparent 1px 13px);border:1px solid #9aaca5}
 .th em{font-style:normal;font-size:1.3rem;color:#ffd76a;line-height:1.6}
 </style>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v37</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"><p class="mut" style="text-align:center;padding:30px 0">⏳ തുറക്കുന്നു…</p></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v38</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"><p class="mut" style="text-align:center;padding:30px 0">⏳ തുറക്കുന്നു…</p></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -251,13 +251,13 @@ function records(list,fields,show){const mine=db[list].filter(inScope);
 // shared lists: admin adds, everyone (or admin only) views
 function listing(list,fields,show,extra){return[me.admin&&form(fields,"ചേർക്കുക",v=>{db[list].unshift({id:id(),cls:me.cls,...v});save();render()}),...db[list].filter(r=>!r.kind&&seen(r)).map(r=>card(row(p(show(r)),me.admin&&del(list,r)),extra&&extra(r))),!db[list].some(r=>!r.kind&&seen(r))&&p("ഒന്നും ഇല്ല","mut")]}
 const V={
-home(){const k=me.admin?[]:kids();return[card(p("📅 "+today()),p(hijri(),"mut")),timesCard(),...k.flatMap(s=>pending(s.id).map(g=>card(p(s.name+": "+g.from+" ലീവ്","warn"),g.blocked?p("സമയം കഴിഞ്ഞതിനാൽ ലീവ് ലെറ്റർ ലോക്ക് ആയി. ഉസ്താദിനെ ബന്ധപ്പെടുക.","mut"):letterForm(g)))),...db.msgs.filter(m=>k.some(s=>s.id===m.sid)).slice(0,3).map(m=>card(p(m.text),p(m.date,"mut"))),h("സമ്മറി"),...summary(scope())]},
+home(){const k=me.admin?[]:kids();return[card(p("📅 "+today()),p(hijri(),"mut")),timesCard(),...toppers().map(n=>btn("🏆 "+monthName(n.month)+" ടോപ്പർ · ക്ലാസ് "+n.cls,()=>showTopper(n),"go")),...k.filter(s=>nzCount(s.id,today())).map(s=>card(p(praise(s.name,nzCount(s.id,today()),"ഇന്ന്")))),...k.flatMap(s=>pending(s.id).map(g=>card(p(s.name+": "+g.from+" ലീവ്","warn"),g.blocked?p("സമയം കഴിഞ്ഞതിനാൽ ലീവ് ലെറ്റർ ലോക്ക് ആയി. ഉസ്താദിനെ ബന്ധപ്പെടുക.","mut"):letterForm(g)))),...db.msgs.filter(m=>k.some(s=>s.id===m.sid)).slice(0,3).map(m=>card(p(m.text),p(m.date,"mut"))),h("സമ്മറി"),...summary(scope())]},
 students(){if(!me.admin)return[addChild(),...kids().map(s=>card(el("b",{textContent:s.name}),p("അഡ്മിഷൻ: "+s.adm+" · ക്ലാസ് "+s.cls),p("രക്ഷിതാവ്: "+s.parent+" · "+s.phone)))];
  const e=stu(sel.edit)||{};return[me.sadr&&btn("🎓 അടുത്ത ക്ലാസിലേക്ക് മാറ്റുക",()=>{sel.promo=!sel.promo;render()},"go"),me.sadr&&sel.promo&&promotion(),me.sadr&&splitBox(),h(e.id?"തിരുത്തുക":"പുതിയ അഡ്മിഷൻ"),form([["adm","അഡ്മിഷൻ നമ്പർ","text",null,e.adm],["name","കുട്ടിയുടെ പേര്","text",null,e.name],["cls","ക്ലാസ്","select",me.sadr?CLS:[me.cls],me.cls],["parent","രക്ഷിതാവ്","text",null,e.parent],["phone","രക്ഷിതാവിന്റെ ഫോൺ (നിർബന്ധമില്ല)","tel",null,e.phone]],"സേവ്",v=>{if(e.id)Object.assign(e,v);else{const code=newCode();db.students.push({id:code,code,...v});toast("സ്റ്റുഡന്റ് ഐഡി: "+code+". ഇത് രക്ഷിതാവിന് മാത്രം കൊടുക്കുക.")}sel.edit=null;save();render()}),...scope().map(s=>card(p("ഐഡി: "+s.code+(linked(s.id)?" · അക്കൗണ്ട് ഉണ്ട്":""),"warn"),linked(s.id)&&btn("പാസ്‌വേഡ് റീസെറ്റ്",()=>{fs.doc("claims/"+s.id).delete().catch(failed);toast("അക്കൗണ്ടിൽ നിന്ന് ഒഴിവാക്കി. ഐഡി വെച്ച് രക്ഷിതാവിന് വീണ്ടും സൈൻ അപ്പ് ചെയ്യാം.")}),row(p(s.adm+" · "+s.name+" · "+s.cls),row(btn("തിരുത്തുക",()=>{sel.edit=s.id;render();scrollTo(0,0)}),del("students",s)))))]},
 attendance(){if(!me.admin)return kids().map(s=>card(el("b",{textContent:s.name}),...Object.keys(db.att).sort().reverse().filter(d=>db.att[d][s.id]).map(d=>p(d+" "+(db.att[d][s.id]==="P"?"✅ ഹാജർ":"❌ അവധി")))));
  if(sel.old)return oldAttendance();
  const d=today();return[btn("📒 പഴയ ഹാജർ ചേർക്കുക",()=>{sel.old=true;render()}),p(d,"mut"),...scope().map(s=>{const v=(db.att[d]||{})[s.id];const set=x=>()=>{(db.att[d]=db.att[d]||{})[s.id]=x;save();render()};return card(row(p(s.name),row(btn("ഹാജർ",set("P"),v==="P"?"go":""),btn("അവധി",set("A"),v==="A"?"go":""))))})]},
-namaz(){const d=today();return scope().map(s=>{const v=(db.namaz[d]||{})[s.id]||[0,0,0,0,0];return card(el("b",{textContent:s.name+" · "+d}),row(NZ.map((n,i)=>el("label",{},el("input",{type:"checkbox",checked:!!v[i],disabled:me.admin,onchange:e=>{if(today()!==d){render();return}const a=((db.namaz[d]=db.namaz[d]||{})[s.id]||[0,0,0,0,0]);a[i]=e.target.checked?1:0;db.namaz[d][s.id]=a;save()}})," "+n))),p(me.admin?"കാണാൻ മാത്രം":"രാത്രി 11:59 വരെ മാത്രം മാറ്റാം","mut"))})},
+namaz(){const d=today();return scope().map(s=>{const v=(db.namaz[d]||{})[s.id]||[0,0,0,0,0];return card(el("b",{textContent:s.name+" · "+d}),row(NZ.map((n,i)=>el("label",{},el("input",{type:"checkbox",checked:!!v[i],disabled:me.admin,onchange:e=>{if(today()!==d){render();return}const a=((db.namaz[d]=db.namaz[d]||{})[s.id]||[0,0,0,0,0]);a[i]=e.target.checked?1:0;db.namaz[d][s.id]=a;save();render();if(e.target.checked&&nzCount(s.id,d)===5)modal(p(praise(s.name,5,"ഇന്ന്")),btn("الحمد لله",close,"go"))}})," "+n))),!me.admin&&nzCount(s.id,d)>0&&p(praise(s.name,nzCount(s.id,d),"ഇന്ന്")),p(me.admin?"കാണാൻ മാത്രം":"രാത്രി 11:59 വരെ മാത്രം മാറ്റാം","mut"))})},
 leave(){const k=scope(),mine=db.leaves.filter(l=>k.some(s=>s.id===l.sid));
  const locked=k.flatMap(s=>pending(s.id)).filter(g=>g.blocked);
  return[!me.admin&&h("ലീവ് അപേക്ഷ"),!me.admin&&form([["sid","കുട്ടി","select",k.map(s=>[s.id,s.name])],["from","മുതൽ","date",null,today()],["to","വരെ","date",null,today()],["reason","കാരണം","area"]],"അപേക്ഷിക്കുക",v=>{if(v.from<today()||v.to<v.from){toast("ഇന്ന് മുതലുള്ള ശരിയായ തീയതി നൽകുക");return}db.leaves.unshift({id:id(),type:"ലീവ് അപേക്ഷ",status:"പരിശോധനയിൽ",...v});save();render()}),
@@ -432,7 +432,7 @@ for(const l in TABLE)TABLE[l]=Object.fromEntries(Object.entries(TABLE[l]).map(([
 const defSubs=l=>TABLE[l]?Object.values(TABLE[l]):["ഖുർആൻ",FQ,AQ,TK,"അഖ്‌ലാഖ്",TJ];
 const subjects=cls=>(db.subs||{})[level(cls)]||defSubs(level(cls));
 function putMark(sid,exam,sub,mark,max){const old=db.marks.find(m=>m.sid===sid&&m.exam===exam&&m.sub===sub);
- if(old)Object.assign(old,{mark,max});else db.marks.unshift({id:id(),sid,exam,sub,mark,max,cls:stu(sid).cls})}
+ if(old)Object.assign(old,{mark,max});else db.marks.unshift({id:id(),sid,exam,sub,mark,max,cls:stu(sid).cls,date:today()})}
 function markEntry(){const subs=subjects(me.cls),one=!!sel.one;if(!scope().length)return p("ഈ ക്ലാസിൽ കുട്ടികൾ ഇല്ല","mut");
  const top=[["sid","വിദ്യാർത്ഥി","select",opts(),sel.sid],["exam","പരീക്ഷ (ഉദാ: അർദ്ധ വാർഷികം)","text",null,sel.exam],["max",one?"ആകെ മാർക്ക്":"ഒരു വിഷയത്തിന്റെ ആകെ മാർക്ക്","number",null,sel.max||(one?"":100)]];
  const marks=one?[["sub","വിഷയം","select",subs],["m0","ലഭിച്ച മാർക്ക്","number"]]:subs.map((s,i)=>["m"+i,s+" (നിർബന്ധമില്ല)","number"]);
@@ -598,9 +598,47 @@ const readKey=()=>"tharbiya-read-"+me.uid;
 let readIds=null;
 function noticePop(){if(!me||me.admin||greet||!pop.hidden||document.hidden)return;
  if(!readIds){try{readIds=new Set(JSON.parse(localStorage.getItem(readKey())||"[]"))}catch(e){readIds=new Set()}}
- const fresh=db.notices.filter(n=>seen(n)&&!readIds.has(n.id));if(!fresh.length)return;
+ const fresh=db.notices.filter(n=>!n.kind&&seen(n)&&!readIds.has(n.id));if(!fresh.length)return;
  const done=()=>{fresh.forEach(n=>readIds.add(n.id));try{localStorage.setItem(readKey(),JSON.stringify([...readIds].slice(-200)))}catch(e){}close()};
  modal(el("b",{textContent:"📢 പുതിയ അറിയിപ്പ് ("+fresh.length+")"}),...fresh.slice(0,3).map(n=>card(...noticeText(n))),row(btn("നിരസിക്കുക",done),btn("കാണുക",()=>{done();page="notices";render()},"go")))}
+// monthly class topper + daily appreciation (no server: the ustad's phone works the result out)
+const ML=["ജനുവരി","ഫെബ്രുവരി","മാർച്ച്","ഏപ്രിൽ","മേയ്","ജൂൺ","ജൂലൈ","ഓഗസ്റ്റ്","സെപ്റ്റംബർ","ഒക്ടോബർ","നവംബർ","ഡിസംബർ"];
+const lastMonth=()=>{const d=new Date();d.setDate(0);return iso(d).slice(0,7)},monthName=m=>ML[+m.slice(5)-1]+" "+m.slice(0,4);
+const flag=k=>{try{return localStorage.getItem(k)}catch(e){return null}},setFlag=k=>{try{localStorage.setItem(k,"1")}catch(e){}};
+const tried=new Set();
+async function makeTopper(cls,m){const ref=fs.doc("notices/topper-"+cls+"-"+m),server={source:"server"};
+ if((await ref.get(server)).exists)return true;
+ const list=(await fs.collection("students").where("cls","==",cls).get(server)).docs,days=new Date(+m.slice(0,4),+m.slice(5),0).getDate();
+ const get=(sid,c,dated)=>{let r=fs.collection("students/"+sid+"/"+c);if(dated)r=r.where("date",">=",m+"-01").where("date","<=",m+"-31");return r.get(server).then(q=>q.docs.map(d=>d.data()))};
+ const all=await Promise.all(list.map(async d=>{const [nz,at,mk]=await Promise.all([get(d.id,"namaz",true),get(d.id,"att",true),get(d.id,"marks")]);
+  const P=at.filter(a=>a.v==="P").length,A=at.filter(a=>a.v==="A").length,mine=mk.filter(x=>String(x.date||"").startsWith(m)),max=mine.reduce((t,x)=>t+ +x.max,0);
+  return{name:d.data().name,namaz:nz.reduce((t,x)=>t+(x.a||[]).filter(Boolean).length,0)*100/(days*5),att:P+A?P*100/(P+A):null,mark:max?mine.reduce((t,x)=>t+ +x.mark,0)*100/max:null}}));
+ // a part counts only when somebody in the class has it recorded
+ const parts=["namaz","att","mark"].filter(k=>all.some(x=>x[k]>0));if(!parts.length)return false;
+ all.forEach(x=>x.score=Math.round(parts.reduce((t,k)=>t+(x[k]||0),0)*10/parts.length)/10);
+ const best=Math.max(...all.map(x=>x.score)),win=all.filter(x=>x.score===best),w=win[0];
+ const info=[["namaz","നിസ്കാരം"],["att","ഹാജർ"],["mark","മാർക്ക്"]].filter(([k])=>parts.includes(k)).map(([k,t])=>t+" "+Math.round(w[k]||0)+"%").join(" · ");
+ await ref.set({cls,kind:"topper",month:m,names:win.map(x=>x.name).join(", "),info:win.length>1?"സ്കോർ "+best+"%":info,date:today()});return true}
+function makeToppers(){if(!me||!me.admin||!me.cls||waiting||first||document.hidden||navigator.onLine===false)return;
+ const m=lastMonth();for(const cls of me.classes){const key="tharbiya-made-"+cls+"-"+m;if(tried.has(key)||flag(key))continue;tried.add(key);
+  makeTopper(cls,m).then(ok=>{if(ok)setFlag(key)}).catch(e=>{console.error(e);setTimeout(()=>tried.delete(key),60000)})}}
+const toppers=()=>db.notices.filter(n=>n.kind==="topper"&&n.month===lastMonth()&&seen(n));
+async function showTopper(n){try{await document.fonts.load("700 30px Manjari","അ")}catch(e){}
+ const v={title:"ടോപ്പർ ഓഫ് ദ മന്ത്",sub:"ക്ലാസ് "+n.cls+" · "+monthName(n.month),body:n.names+"\n"+n.info+"\n🥇 ഒന്നാം സ്ഥാനം"};
+ const png=await dtFile("winner",v,"png"),share=navigator.canShare&&navigator.canShare({files:[png]});
+ modal(el("img",{src:URL.createObjectURL(png),alt:v.title+" "+n.names,style:"width:100%;max-height:62vh;object-fit:contain"}),
+  share&&btn("📤 ഷെയർ (WhatsApp)",()=>navigator.share({files:[png]}).catch(()=>{}),"go"),btn("⬇️ ഡൗൺലോഡ്",()=>dtSave(png)),btn("അടയ്ക്കുക",close,share?"":"go"))}
+const nzCount=(sid,d)=>((db.namaz[d]||{})[sid]||[]).filter(Boolean).length;
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return iso(d)};
+const praise=(name,n,when)=>(n===5?"🌟 മാശാ അല്ലാഹ്! ":"👏 അഭിനന്ദനങ്ങൾ! ")+name+" "+when+" "+(n===5?"അഞ്ച് നേരവും നിസ്കരിച്ചു. അല്ലാഹു സ്വീകരിക്കട്ടെ!":n+" നേരം നിസ്കരിച്ചു. ഇനി അഞ്ചും പൂർത്തിയാക്കാം!");
+let popping=false;
+async function cheer(){makeToppers();if(!me||popping||greet||waiting||first||document.hidden||!idle())return;
+ const t=toppers().find(n=>!flag("tharbiya-top-"+me.uid+"-"+n.id));
+ if(t){popping=true;try{setFlag("tharbiya-top-"+me.uid+"-"+t.id);await showTopper(t)}catch(e){console.error(e)}popping=false;return}
+ if(me.admin)return;const d=yesterday(),key=s=>"tharbiya-cheer-"+s.id+"-"+d,list=kids().filter(s=>nzCount(s.id,d)&&!flag(key(s)));
+ if(!list.length)return;list.forEach(s=>setFlag(key(s)));
+ modal(...list.map(s=>card(p(praise(s.name,nzCount(s.id,d),"ഇന്നലെ")))),btn("الحمد لله",close,"go"))}
+setInterval(cheer,1500);
 const noticeText=n=>Object.keys(n).filter(k=>!["id","cls","date","kind"].includes(k)&&typeof n[k]==="string"&&n[k]).map(k=>p(n[k]));
 setInterval(noticePop,1500);
 // send the backup to the Sadr's own Gmail / Drive with the phone's share sheet
@@ -740,7 +778,7 @@ function drawDesign(k,v){const W=1080,F="Manjari,sans-serif",print=PRINT.include
  const rect=(x,at,w,h,fill,stroke)=>ops.push(()=>{if(fill){g.fillStyle=fill;g.fillRect(x,at,w,h)}if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.strokeRect(x,at,w,h)}});
  line(MADRASA,42,accent);line("Reg. No: "+REGNO+(db.mplace?" · "+db.mplace:""),24,print?"#4b5a55":"#d9e8e2",{bold:false});y+=22;
  {const at=y;rect(W/2-160,at,320,4,accent)}y+=14;
- if(v.title)line(v.title,k==="star"||k==="winner"?70:56,ink);if(v.sub)line(v.sub,30,accent);y+=34;
+ if(v.title)line(v.title,k==="star"||k==="winner"?70:56,ink);if(v.sub){if(k==="winner"||k==="star")y+=24;line(v.sub,30,accent)}y+=34;
  const lines=v.body.split("\n").map(s=>s.trim()).filter(Boolean);
  if(TABLES.includes(k)){const rows=lines.map(l=>l.split("|").map(s=>s.trim())),n=Math.min(6,Math.max(1,...rows.map(r=>r.length))),widths=Array.from({length:n},(_,i)=>i===0&&n>2?1.4:1),sum=widths.reduce((a,b)=>a+b,0),px=widths.map(w=>w*(W-100)/sum),size=n>4?24:30;
   rows.forEach((r,ri)=>{const cells=px.map((w,i)=>wrap(r[i]||"",w-20,size,ri===0)),h=Math.max(...cells.map(a=>a.length))*size*1.5+24,at=y;let x=50;
