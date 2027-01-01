@@ -8,6 +8,7 @@
 <link rel="icon" href="gold192.png">
 <link rel="apple-touch-icon" href="gold192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Amiri:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chilanka&family=Gayathri:wght@400;700&family=Anek+Malayalam:wght@400;700&family=Baloo+Chettan+2:wght@400;700&family=Noto+Serif+Malayalam:wght@400;700&family=Noto+Sans+Malayalam:wght@400;700&display=swap">
 <style>
 [hidden]{display:none!important}body{margin:0}*{box-sizing:border-box}
 /* layout: header, menu grid, one panel */
@@ -137,8 +138,16 @@ header[hidden]{display:none}
 .th b{width:70%;height:5px;border-radius:3px;background:#0d5c47}.th.dark b{background:#f3d589}.th u{width:100%;height:3px;border-radius:2px;background:#9aaca5}.th.dark u{background:#ffffff80}
 .th s{width:100%;flex:1;background:repeating-linear-gradient(#9aaca5 0 1px,transparent 1px 9px),repeating-linear-gradient(90deg,#9aaca5 0 1px,transparent 1px 13px);border:1px solid #9aaca5}
 .th em{font-style:normal;font-size:1.3rem;color:#ffd76a;line-height:1.6}
+.dted{position:fixed;inset:0;z-index:40;background:var(--bg,#0d0d0f);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 12px 0}
+.dttop{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:.85rem;opacity:.9}
+.dtstage{display:flex;justify-content:center}.dtwrap{position:relative;line-height:0}.dtwrap canvas{max-width:100%;max-height:46vh;touch-action:none}
+.dtmark{position:absolute;border:2px dashed #ffd76a;box-shadow:0 0 0 1px #000;pointer-events:none;border-radius:6px}
+.dttools{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px 0 20px}.dttools>*{flex:none}
+.dtchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:2px}.dtchips>*{flex:none;white-space:nowrap}.dtchips button.on{outline:2px solid #ffd76a}
+.dtchips button.sw{width:36px;height:36px;min-height:36px;border-radius:50%;padding:0;border:1px solid #8888}.dtchips input[type=color]{width:46px;height:38px;padding:0;flex:none}
+#pop{z-index:50}
 </style>
-<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v38</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"><p class="mut" style="text-align:center;padding:30px 0">⏳ തുറക്കുന്നു…</p></div></main>
+<main><header><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M18 30q-2-11 14-20q16 9 14 20ZM15 31h34v13H36v-6a4 4 0 0 0-8 0v6H15ZM6 16l3-7 3 7v28H6ZM52 16l3-7 3 7v28h-6ZM31 2h2v8h-2Z"/></svg><h1>തർബിയ</h1><b style="display:block">Sibgathul Islam Madrassa</b><div>Reg. No: 42</div><div>അറിവ് · അച്ചടക്കം · ഇബാദത്ത് · v39</div><button type="button" id="calbtn" aria-label="കലണ്ടർ" onclick="calendar(0)">📅</button></header><div id="app"><p class="mut" style="text-align:center;padding:30px 0">⏳ തുറക്കുന്നു…</p></div></main>
 <div id="pop" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -178,7 +187,7 @@ const failed=e=>{console.error(e);toast("സേവ് ചെയ്യാൻ പ�
 function save(){const now=flatten(),old=base;base=now;
  for(const k in now)if(!(k in old)||norm(now[k])!==norm(old[k]))fs.doc(k).set(now[k]).catch(failed);
  for(const k in old)if(!(k in now)){const s=k.split("/");if(s[0]==="students"&&s.length===2)fs.doc("claims/"+s[1]).delete().then(()=>fs.doc(k).delete()).catch(failed);else if(s.length===2||db.students.some(x=>x.id===s[1]))fs.doc(k).delete().catch(failed)}}
-function idle(){const a=document.activeElement;return pop.hidden&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&![...app.querySelectorAll("textarea,input[type=text],input[type=number]")].some(i=>i.value&&i.value!==i.defaultValue)}
+function idle(){const a=document.activeElement;return pop.hidden&&!document.querySelector(".dted")&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&![...app.querySelectorAll("textarea,input[type=text],input[type=number]")].some(i=>i.value&&i.value!==i.defaultValue)}
 let first=true;
 function changed(){if(timer)return;timer=setTimeout(()=>{timer=null;if(first||idle()){build();first=false;render()}else changed()},waiting?600:150)}
 function listen(ref,prefix){let got=false;waiting++;const done=()=>{if(!got){got=true;waiting--}};
@@ -596,7 +605,7 @@ function gamesPage(){const note=big("അക്ഷരത്തിൽ തൊടൂ
 // new notices: popup on opening the app, once per notice on this phone
 const readKey=()=>"tharbiya-read-"+me.uid;
 let readIds=null;
-function noticePop(){if(!me||me.admin||greet||!pop.hidden||document.hidden)return;
+function noticePop(){if(!me||me.admin||greet||!pop.hidden||document.hidden||document.querySelector(".dted"))return;
  if(!readIds){try{readIds=new Set(JSON.parse(localStorage.getItem(readKey())||"[]"))}catch(e){readIds=new Set()}}
  const fresh=db.notices.filter(n=>!n.kind&&seen(n)&&!readIds.has(n.id));if(!fresh.length)return;
  const done=()=>{fresh.forEach(n=>readIds.add(n.id));try{localStorage.setItem(readKey(),JSON.stringify([...readIds].slice(-200)))}catch(e){}close()};
@@ -768,40 +777,80 @@ function dtStart(k){const c=me.cls,names=scope().map(s=>s.name);
  return{title:"ഹോം വർക്ക്",sub:"ക്ലാസ് "+c+" · "+today().split("-").reverse().join("-"),body:""}}
 const DTHINT={notice:"അറിയിപ്പ് ഇവിടെ എഴുതുക",qpaper:"ഓരോ വരിയിൽ ഒരു ചോദ്യം",homework:"ഓരോ വരിയിൽ ഒരു ജോലി",star:"ഓരോ വരിയിൽ ഒരു പേര് (ഒന്നാം സ്ഥാനം ആദ്യം, പരമാവധി 3)",winner:"ഒന്നാം വരി: വിജയിയുടെ പേര്\nരണ്ടാം വരി: മത്സരം\nമൂന്നാം വരി: സ്ഥാനം"};
 const TABLES=["classtt","examtt","custom","result","hifz"],PRINT=["classtt","examtt","custom","qpaper","hifz"],NUMBERED=["qpaper","homework"];
-function drawDesign(k,v){const W=1080,F="Manjari,sans-serif",print=PRINT.includes(k),c=el("canvas",{width:W,height:10}),g=c.getContext("2d");
+// style (st): font, zoom, bg colour or photo, and per-piece move (dx,dy) / size (s)
+function drawDesign(k,v,st={}){const W=1080,F='"'+(st.font||"Manjari")+'",Manjari,sans-serif',Z=st.zoom||1,print=PRINT.includes(k),c=el("canvas",{width:W,height:10}),g=c.getContext("2d");
  const font=(s,b)=>g.font=(b?"700 ":"")+s+"px "+F;
  const wrap=(t,max,s,b)=>{font(s,b);const out=[];for(const line of String(t).split("\n")){let cur="";for(const word of line.split(" ")){let w=word;const next=cur?cur+" "+w:w;if(g.measureText(next).width<=max){cur=next;continue}if(cur){out.push(cur);cur=""}
     while(g.measureText(w).width>max){let n=w.length-1;while(n>1&&g.measureText(w.slice(0,n)).width>max)n--;out.push(w.slice(0,n));w=w.slice(n)}cur=w}out.push(cur)}return out};
  const P=k==="notice"?["#3a1024","#8a2346","#ffd98a"]:k==="star"?["#0c1440","#2a2f86","#ffd76a"]:k==="winner"?["#04243a","#0d5c78","#ffd76a"]:k==="homework"?["#082c2a","#12705f","#ffe08a"]:["#0b2b25","#155a48","#f3d589"];
- const ink=print?"#14201c":"#fff",accent=print?"#0d5c47":P[2],ops=[];let y=70;
- const line=(t,size,color,o={})=>{const max=o.max||W-160,x=o.x??W/2,align=o.align||"center";for(const s of wrap(t,max,size,o.bold!==false)){y+=size*1.45;const at=y;ops.push(()=>{font(size,o.bold!==false);g.fillStyle=color;g.textAlign=align;g.fillText(s,x,at)})}};
- const rect=(x,at,w,h,fill,stroke)=>ops.push(()=>{if(fill){g.fillStyle=fill;g.fillRect(x,at,w,h)}if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.strokeRect(x,at,w,h)}});
- line(MADRASA,42,accent);line("Reg. No: "+REGNO+(db.mplace?" · "+db.mplace:""),24,print?"#4b5a55":"#d9e8e2",{bold:false});y+=22;
+ const custom=!!(st.img||st.bg),lum=h=>[1,3,5].reduce((a,i,n)=>a+parseInt(h.substr(i,2),16)*[.299,.587,.114][n],0)/255,dark=!!st.img||!!st.bg&&lum(st.bg)<.6;
+ const ink=custom?(dark?"#fff":"#14201c"):print?"#14201c":"#fff",accent=custom?(dark?"#ffd76a":"#0d3b30"):print?"#0d5c47":P[2],ops=[],blocks=[];let y=70,box=null;
+ const grow=(x1,x2)=>{if(box){box.x1=Math.min(box.x1,x1);box.x2=Math.max(box.x2,x2)}};
+ const block=fn=>{const b=box={from:ops.length,x1:W,x2:0,y1:y+8};fn();b.to=ops.length;b.y2=y+18;box=null;if(b.to>b.from)blocks.push(b)};
+ const line=(t,size,color,o={})=>{size*=Z;const max=o.max||W-160,x=o.x??W/2,align=o.align||"center";for(const s of wrap(t,max,size,o.bold!==false)){y+=size*1.45;const at=y,w=g.measureText(s).width,x1=align==="left"?x:x-w/2;grow(x1-12,x1+w+12);ops.push(()=>{font(size,o.bold!==false);g.fillStyle=color;g.textAlign=align;g.fillText(s,x,at)})}};
+ const rect=(x,at,w,h,fill,stroke)=>{grow(x,x+w);ops.push(()=>{if(fill){g.fillStyle=fill;g.fillRect(x,at,w,h)}if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.strokeRect(x,at,w,h)}})};
+ block(()=>line(MADRASA,42,accent));block(()=>line("Reg. No: "+REGNO+(db.mplace?" · "+db.mplace:""),24,custom?ink:print?"#4b5a55":"#d9e8e2",{bold:false}));y+=22;
  {const at=y;rect(W/2-160,at,320,4,accent)}y+=14;
- if(v.title)line(v.title,k==="star"||k==="winner"?70:56,ink);if(v.sub){if(k==="winner"||k==="star")y+=24;line(v.sub,30,accent)}y+=34;
+ if(v.title)block(()=>line(v.title,k==="star"||k==="winner"?70:56,ink));if(v.sub){if(k==="winner"||k==="star")y+=24;block(()=>line(v.sub,30,accent))}y+=34;
  const lines=v.body.split("\n").map(s=>s.trim()).filter(Boolean);
- if(TABLES.includes(k)){const rows=lines.map(l=>l.split("|").map(s=>s.trim())),n=Math.min(6,Math.max(1,...rows.map(r=>r.length))),widths=Array.from({length:n},(_,i)=>i===0&&n>2?1.4:1),sum=widths.reduce((a,b)=>a+b,0),px=widths.map(w=>w*(W-100)/sum),size=n>4?24:30;
+ if(TABLES.includes(k))block(()=>{const rows=lines.map(l=>l.split("|").map(s=>s.trim())),n=Math.min(6,Math.max(1,...rows.map(r=>r.length))),widths=Array.from({length:n},(_,i)=>i===0&&n>2?1.4:1),sum=widths.reduce((a,b)=>a+b,0),px=widths.map(w=>w*(W-100)/sum),size=(n>4?24:30)*Z;
   rows.forEach((r,ri)=>{const cells=px.map((w,i)=>wrap(r[i]||"",w-20,size,ri===0)),h=Math.max(...cells.map(a=>a.length))*size*1.5+24,at=y;let x=50;
-   px.forEach((w,i)=>{rect(x,at,w,h,ri===0?"#0d5c47":ri%2?"#ffffff":"#eef5f1",print?"#7d968d":"#c9a44f");if(!print&&ri)rect(x,at,w,h,ri%2?"#ffffff":"#f4efe0","#c9a44f");const cx=x+w/2;cells[i].forEach((s,j)=>ops.push(()=>{font(size,ri===0);g.fillStyle=ri===0?"#fff":"#14201c";g.textAlign="center";g.fillText(s,cx,at+12+(j+.95)*size*1.4)}));x+=w});y+=h})}
- else if(k==="star"){lines.slice(0,3).forEach((name,i)=>{const col=["#ffd76a","#dfe6ef","#e6a56f"][i];y+=30;const at=y;ops.push(()=>{g.beginPath();g.arc(W/2,at+62,58,0,7);g.fillStyle=col;g.fill();font(56,true);g.fillStyle="#1a1a2e";g.textAlign="center";g.fillText(String(i+1),W/2,at+82)});y+=122;line(name,i?46:62,col)});y+=30;line("മാശാ അല്ലാഹ്! അഭിനന്ദനങ്ങൾ",34,ink)}
- else if(k==="winner"){const at=y;ops.push(()=>{font(190,false);g.textAlign="center";g.fillStyle="#fff";g.fillText("🏆",W/2,at+200)});y+=250;if(lines[0])line(lines[0],76,P[2]);if(lines[1])line(lines[1],38,ink);if(lines[2]){y+=26;line(lines[2],48,P[2])}y+=30;line("ബാറകല്ലാഹ്",34,ink)}
- else if(NUMBERED.includes(k))lines.forEach((t,i)=>{const at=y;line(t,34,ink,{x:150,align:"left",max:W-220,bold:false});ops.push(()=>{font(34,true);g.fillStyle=accent;g.textAlign="right";g.fillText(i+1+".",128,at+34*1.45)});y+=k==="qpaper"?70:30});
- else lines.forEach(t=>{line(t,42,ink,{bold:false});y+=16});
+   px.forEach((w,i)=>{rect(x,at,w,h,ri===0?"#0d5c47":ri%2?"#ffffff":"#eef5f1",print?"#7d968d":"#c9a44f");if(!print&&ri)rect(x,at,w,h,ri%2?"#ffffff":"#f4efe0","#c9a44f");const cx=x+w/2;cells[i].forEach((s,j)=>ops.push(()=>{font(size,ri===0);g.fillStyle=ri===0?"#fff":"#14201c";g.textAlign="center";g.fillText(s,cx,at+12+(j+.95)*size*1.4)}));x+=w});y+=h})});
+ else if(k==="star"){lines.slice(0,3).forEach((name,i)=>block(()=>{const col=custom&&!dark?ink:["#ffd76a","#dfe6ef","#e6a56f"][i];y+=30;const at=y;grow(W/2-70,W/2+70);ops.push(()=>{g.beginPath();g.arc(W/2,at+62,58,0,7);g.fillStyle=["#ffd76a","#dfe6ef","#e6a56f"][i];g.fill();font(56,true);g.fillStyle="#1a1a2e";g.textAlign="center";g.fillText(String(i+1),W/2,at+82)});y+=122;line(name,i?46:62,col)}));y+=30;block(()=>line("മാശാ അല്ലാഹ്! അഭിനന്ദനങ്ങൾ",34,ink))}
+ else if(k==="winner"){block(()=>{const at=y;grow(W/2-130,W/2+130);ops.push(()=>{font(190,false);g.textAlign="center";g.fillStyle="#fff";g.fillText("🏆",W/2,at+200)});y+=250});if(lines[0])block(()=>line(lines[0],76,accent));if(lines[1])block(()=>line(lines[1],38,ink));if(lines[2]){y+=26;block(()=>line(lines[2],48,accent))}y+=30;block(()=>line("ബാറകല്ലാഹ്",34,ink))}
+ else if(NUMBERED.includes(k))lines.forEach((t,i)=>{block(()=>{const at=y;line(t,34,ink,{x:150,align:"left",max:W-220,bold:false});grow(80,140);ops.push(()=>{font(34*Z,true);g.fillStyle=accent;g.textAlign="right";g.fillText(i+1+".",128,at+34*Z*1.45)})});y+=k==="qpaper"?70:30});
+ else lines.forEach(t=>{block(()=>line(t,42,ink,{bold:false}));y+=16});
  const H=Math.max(1350,Math.ceil(y+140));c.height=H;
- if(print){g.fillStyle="#fff";g.fillRect(0,0,W,H);g.strokeStyle="#0d5c47";g.lineWidth=6;g.strokeRect(20,20,W-40,H-40)}
- else{const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,P[0]);bg.addColorStop(.55,P[1]);bg.addColorStop(1,P[0]);g.fillStyle=bg;g.fillRect(0,0,W,H);
-  g.strokeStyle="#ffffff14";g.lineWidth=3;for(let i=0;i<9;i++){g.beginPath();g.arc(i%2?W:0,i*H/8,120+i%3*60,0,7);g.stroke()}g.strokeStyle=P[2];g.lineWidth=6;g.strokeRect(22,22,W-44,H-44);g.lineWidth=2;g.strokeRect(38,38,W-76,H-76)}
- ops.forEach(f=>f());return c}
-async function dtFile(k,v,type){try{await document.fonts.load("700 30px Manjari","അ");await document.fonts.load("30px Manjari","അ")}catch(e){}
- const c=drawDesign(k,v),blob=type==="pdf"?makePdf(c):await new Promise(r=>c.toBlob(r,"image/png"));
+ if(st.img){const i=st.img,q=Math.max(W/i.width,H/i.height);g.drawImage(i,(W-i.width*q)/2,(H-i.height*q)/2,i.width*q,i.height*q);g.fillStyle="#00000073";g.fillRect(0,0,W,H);g.strokeStyle=accent;g.lineWidth=6;g.strokeRect(22,22,W-44,H-44)}
+ else if(print&&!st.bg){g.fillStyle="#fff";g.fillRect(0,0,W,H);g.strokeStyle="#0d5c47";g.lineWidth=6;g.strokeRect(20,20,W-40,H-40)}
+ else{if(st.bg)g.fillStyle=st.bg;else{const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,P[0]);bg.addColorStop(.55,P[1]);bg.addColorStop(1,P[0]);g.fillStyle=bg}g.fillRect(0,0,W,H);
+  g.strokeStyle=custom&&!dark?"#0000000f":"#ffffff14";g.lineWidth=3;for(let i=0;i<9;i++){g.beginPath();g.arc(i%2?W:0,i*H/8,120+i%3*60,0,7);g.stroke()}g.strokeStyle=accent;g.lineWidth=6;g.strokeRect(22,22,W-44,H-44);g.lineWidth=2;g.strokeRect(38,38,W-76,H-76)}
+ let i=0;c.boxes=blocks.map((b,n)=>{while(i<b.from)ops[i++]();const m=(st.blk||{})[n]||{},s=m.s||1,cx=(b.x1+b.x2)/2,cy=(b.y1+b.y2)/2,nx=cx+(m.dx||0),ny=cy+(m.dy||0);
+  g.save();g.translate(nx,ny);g.scale(s,s);g.translate(-cx,-cy);while(i<b.to)ops[i++]();g.restore();
+  return{x:nx-(b.x2-b.x1)*s/2,y:ny-(b.y2-b.y1)*s/2,w:(b.x2-b.x1)*s,h:(b.y2-b.y1)*s}});
+ while(i<ops.length)ops[i++]();return c}
+const FONTS=[["Manjari","മഞ്ജരി"],["Chilanka","ചിലങ്ക"],["Gayathri","ഗായത്രി"],["Anek Malayalam","അനേക്"],["Baloo Chettan 2","ബാലൂ ചേട്ടൻ"],["Noto Serif Malayalam","സെരിഫ്"],["Noto Sans Malayalam","സാൻസ്"]];
+const BGS=["#0b2b25","#04243a","#2a2f86","#8a2346","#4a1d6a","#111111","#fff6dc","#ffffff"];
+const styles={};
+async function loadFont(f,text){try{await Promise.all([document.fonts.load('700 30px "'+f+'"',text),document.fonts.load('400 30px "'+f+'"',text)])}catch(e){}}
+async function dtFile(k,v,type,st={}){await loadFont(st.font||"Manjari",v.title+v.sub+v.body+MADRASA);
+ const c=drawDesign(k,v,st),blob=type==="pdf"?makePdf(c):await new Promise(r=>c.toBlob(r,"image/png"));
  return new File([blob],"Tharbiya "+k+" "+today()+"."+type,{type:blob.type})}
 function dtSave(file){const a=el("a",{href:URL.createObjectURL(file),download:file.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
-// preview first: the share sheet needs a fresh tap, so its button lives in the preview
+// editor: drag a line to move it; font, size and background below
 async function dtMake(k,v){if(!v.body.trim())return toast("താഴത്തെ കള്ളിയിൽ വിവരം എഴുതുക");
- try{const png=await dtFile(k,v,"png"),url=URL.createObjectURL(png),share=navigator.canShare&&navigator.canShare({files:[png]});
-  modal(el("img",{src:url,alt:v.title,style:"width:100%;max-height:52vh;object-fit:contain"}),
-   share&&btn("📤 ഷെയർ (WhatsApp)",()=>navigator.share({files:[png]}).catch(()=>{}),"go"),btn("⬇️ ചിത്രം ഡൗൺലോഡ്",()=>dtSave(png),share?"":"go"),btn("📄 PDF ഡൗൺലോഡ്",()=>dtFile(k,v,"pdf").then(dtSave)),btn("അടയ്ക്കുക",close))}
- catch(e){console.error(e);toast("ഡിസൈൻ ഉണ്ടാക്കാൻ പറ്റിയില്ല")}}
+ const st=styles[me.cls+":"+k]=styles[me.cls+":"+k]||{blk:{}},view=el("canvas"),mark=el("div",{className:"dtmark",hidden:true});
+ let boxes=[],sel=null,drag=null,file=null,later,queued=false;
+ const text=v.title+v.sub+v.body+MADRASA;
+ const draw=()=>{const c=drawDesign(k,v,st);boxes=c.boxes;view.width=c.width;view.height=c.height;view.getContext("2d").drawImage(c,0,0);
+  const b=boxes[sel];mark.hidden=!b;if(b)Object.assign(mark.style,{left:b.x/c.width*100+"%",top:b.y/c.height*100+"%",width:b.w/c.width*100+"%",height:b.h/c.height*100+"%"});
+  file=null;clearTimeout(later);later=setTimeout(()=>c.toBlob(x=>{file=new File([x],"Tharbiya "+k+" "+today()+".png",{type:"image/png"})},"image/png"),350)};
+ const soon=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}};
+ const at=e=>{const r=view.getBoundingClientRect();return[(e.clientX-r.left)*view.width/r.width,(e.clientY-r.top)*view.height/r.height]};
+ view.onpointerdown=e=>{const[x,y]=at(e);let hit=null;boxes.forEach((b,i)=>{if(x>=b.x&&x<=b.x+b.w&&y>=b.y-10&&y<=b.y+b.h+10)hit=i});sel=hit;
+  if(hit!==null){const m=st.blk[hit]=st.blk[hit]||{dx:0,dy:0,s:1};drag={x,y,dx:m.dx,dy:m.dy,m};view.setPointerCapture(e.pointerId)}draw()};
+ view.onpointermove=e=>{if(!drag)return;const[x,y]=at(e);drag.m.dx=drag.dx+x-drag.x;drag.m.dy=drag.dy+y-drag.y;soon()};
+ view.onpointerup=view.onpointercancel=()=>drag=null;
+ const clamp=(n,a,b)=>Math.min(b,Math.max(a,Math.round(n*100)/100));
+ const size=d=>()=>{if(sel===null)st.zoom=clamp((st.zoom||1)+d,.6,1.6);else{const m=st.blk[sel]=st.blk[sel]||{dx:0,dy:0,s:1};m.s=clamp(m.s+d*2,.4,3)}draw()};
+ const fonts=el("div",{className:"dtchips"}),bgs=el("div",{className:"dtchips"});
+ const chips=()=>{fonts.replaceChildren(...FONTS.map(([f,n])=>{const b=btn(n,async()=>{st.font=f;chips();await loadFont(f,text);draw()},(st.font||"Manjari")===f?"on":"");b.style.fontFamily='"'+f+'",Manjari,sans-serif';return b}));
+  const sw=BGS.map(col=>{const b=btn("",()=>{st.bg=col;st.img=null;chips();draw()},"sw"+(st.bg===col&&!st.img?" on":""));b.style.background=col;return b});
+  const pick=el("input",{type:"color",value:st.bg||"#155a48",ariaLabel:"ഇഷ്ടമുള്ള നിറം",oninput:e=>{st.bg=e.target.value;st.img=null;soon()}});
+  const photo=el("input",{type:"file",accept:"image/*",hidden:true,onchange:e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{st.img=i;chips();draw()};i.onerror=()=>toast("ഈ ഫോട്ടോ തുറക്കാൻ പറ്റിയില്ല");i.src=URL.createObjectURL(f)}});
+  bgs.replaceChildren(btn("ആദ്യത്തേത്",()=>{st.bg=null;st.img=null;chips();draw()},!st.bg&&!st.img?"on":""),...sw,pick,btn("📷 ഫോട്ടോ ചേർക്കുക",()=>photo.click(),st.img?"on":""),photo)};
+ const shut=()=>{clearTimeout(later);box.remove()},lab=t=>el("div",{textContent:t,className:"mut"});
+ const share=navigator.canShare&&navigator.canShare({files:[new File([""],"a.png",{type:"image/png"})]});
+ const box=el("div",{className:"dted"},
+  el("div",{className:"dttop"},btn("← തിരികെ",shut),el("span",{textContent:"എഴുത്ത് തൊട്ട് വലിച്ച് നീക്കാം"})),
+  el("div",{className:"dtstage"},el("div",{className:"dtwrap"},view,mark)),
+  el("div",{className:"dttools"},
+   el("div",{className:"dtsize"},lab("സൈസ് (എഴുത്ത് തിരഞ്ഞെടുത്താൽ അത് മാത്രം, അല്ലെങ്കിൽ എല്ലാം)"),row(btn("A−",size(-.08)),btn("A+",size(.08)),btn("↺ എല്ലാം പഴയപടി",()=>{Object.assign(st,{font:null,zoom:1,bg:null,img:null,blk:{}});sel=null;chips();draw()}))),
+   lab("ഫോണ്ട്"),fonts,lab("ബാക്ക്ഗ്രൗണ്ട്"),bgs,
+   share&&btn("📤 ഷെയർ (WhatsApp)",()=>{if(!file)return toast("ഒരു നിമിഷം കഴിഞ്ഞ് വീണ്ടും തൊടുക");navigator.share({files:[file]}).catch(()=>{})},"go"),
+   btn("⬇️ ചിത്രം ഡൗൺലോഡ്",()=>dtFile(k,v,"png",st).then(dtSave),share?"":"go"),btn("📄 PDF ഡൗൺലോഡ്",()=>dtFile(k,v,"pdf",st).then(dtSave))));
+ try{await loadFont(st.font||"Manjari",text);chips();document.body.append(box);draw()}
+ catch(e){console.error(e);box.remove();toast("ഡിസൈൻ ഉണ്ടാക്കാൻ പറ്റിയില്ല")}}
 let drafts={};
 function designPage(){const k=page.split(":")[1],tool=DT.find(t=>t[0]===k);
  if(!tool)return[h("ഡിസൈൻ സ്റ്റുഡിയോ"),...DTSETS.flatMap(([name,ids])=>[el("div",{className:"dtset",textContent:name}),el("div",{className:"dtgrid"},ids.map(id=>{const t=DT.find(x=>x[0]===id),b=btn("",()=>go("design:"+id),"dtitem");b.append(thumb(t),el("span",{textContent:t[1]}));return b}))])];
